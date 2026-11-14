@@ -602,6 +602,32 @@
                     </div>
                 </div>
 
+                <!-- Visibilité du cadeau auprès des familles -->
+                <div id="gift-audience-container" class="dark:bg-slate-800/60 bg-slate-100 p-4 rounded-2xl border dark:border-slate-700/60 border-slate-300 space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-amber-500 dark:text-amber-400">Qui peut voir ce cadeau ?</label>
+                        <p class="text-xs dark:text-slate-400 text-slate-500 mt-1">Par défaut, tous les membres de vos familles peuvent le voir.</p>
+                    </div>
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="radio" name="gift-audience-mode" id="gift-audience-all" value="all" checked class="mt-1 w-4 h-4 text-amber-600 border-slate-300 focus:ring-amber-500">
+                        <span class="text-sm dark:text-slate-200 text-slate-800"><strong>Tout le monde</strong><span class="block text-xs dark:text-slate-400 text-slate-500">Tous les membres partageant au moins une famille avec le destinataire.</span></span>
+                    </label>
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="radio" name="gift-audience-mode" id="gift-audience-custom" value="custom" class="mt-1 w-4 h-4 text-amber-600 border-slate-300 focus:ring-amber-500">
+                        <span class="text-sm dark:text-slate-200 text-slate-800"><strong>Personnaliser</strong><span class="block text-xs dark:text-slate-400 text-slate-500">Choisir des familles entières ou seulement certains membres.</span></span>
+                    </label>
+                    <div id="gift-audience-custom-panel" class="hidden space-y-3 pt-2 border-t dark:border-slate-700 border-slate-300">
+                        <div>
+                            <p class="text-xs font-semibold dark:text-slate-300 text-slate-700 mb-2"><i class="fa-solid fa-house-chimney-user text-amber-500 mr-1"></i> Familles autorisées</p>
+                            <div id="gift-audience-families" class="space-y-2"></div>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold dark:text-slate-300 text-slate-700 mb-2"><i class="fa-solid fa-user-check text-amber-500 mr-1"></i> Membres autorisés individuellement</p>
+                            <div id="gift-audience-users" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                        </div>
+                        <p id="gift-audience-warning" class="hidden text-xs text-red-500 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Sélectionnez au moins une famille ou une personne.</p>
+                    </div>
+                </div>
                 <div class="flex items-center justify-end gap-3 pt-3 border-t dark:border-slate-800 border-slate-200">
                     <button type="button" id="btn-close-modal-gift" class="px-4 py-2 rounded-xl dark:bg-slate-800 bg-slate-200 dark:hover:bg-slate-700 hover:bg-slate-300 dark:text-slate-300 text-slate-700 text-sm font-semibold transition">Annuler</button>
                     <button type="submit" id="btn-submit-gift" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-semibold text-sm transition shadow">Enregistrer</button>
@@ -773,6 +799,8 @@
         let familiesCache = []; // familles dont je fais partie
         let familyMembersMap = {}; // family_id -> [user_id]
         let visibleUserIds = null; // Set des membres visibles (moi + membres de mes familles), null = pas de filtre
+        let giftVisibleFamiliesCache = {}; // gift_id -> [family_id]
+        let giftVisibleUsersCache = {}; // gift_id -> [user_id]
 
 
         // ================= COMPTEUR DE NOËL (AJOUT V11) =================
@@ -1185,6 +1213,22 @@
 
                 updateMyGiftsCache(gifts);
 
+                // 3b. Autorisations personnalisées visibles par cet utilisateur
+                const [gvfRes, gvuRes] = await Promise.all([
+                    sb.from('gift_visible_families').select('*'),
+                    sb.from('gift_visible_users').select('*')
+                ]);
+                if (gvfRes.error) throw gvfRes.error;
+                if (gvuRes.error) throw gvuRes.error;
+                giftVisibleFamiliesCache = {};
+                giftVisibleUsersCache = {};
+                (gvfRes.data || []).forEach(r => {
+                    (giftVisibleFamiliesCache[r.gift_id] ||= []).push(r.family_id);
+                });
+                (gvuRes.data || []).forEach(r => {
+                    (giftVisibleUsersCache[r.gift_id] ||= []).push(r.user_id);
+                });
+
                 familyGiftsCache = {};
                 gifts.forEach(g => {
                     if (g.owner_id) {
@@ -1263,6 +1307,12 @@
                     refreshAllData();
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'family_members' }, () => {
+                    refreshAllData();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'gift_visible_families' }, () => {
+                    refreshAllData();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'gift_visible_users' }, () => {
                     refreshAllData();
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'gift_comments' }, async () => {
@@ -2574,6 +2624,63 @@
         const giftVisibilityContainer = document.getElementById('gift-visibility-container');
         const giftVisibleCheckbox = document.getElementById('gift-visible-checkbox');
         const visibilityLabelText = document.getElementById('visibility-label-text');
+        const giftAudienceContainer = document.getElementById('gift-audience-container');
+        const giftAudienceAll = document.getElementById('gift-audience-all');
+        const giftAudienceCustom = document.getElementById('gift-audience-custom');
+        const giftAudienceCustomPanel = document.getElementById('gift-audience-custom-panel');
+
+        function renderGiftAudienceOptions(selectedFamilies = [], selectedUsers = []) {
+            const familySet = new Set(selectedFamilies);
+            const userSet = new Set(selectedUsers);
+            const familyBox = document.getElementById('gift-audience-families');
+            const userBox = document.getElementById('gift-audience-users');
+            familyBox.innerHTML = familiesCache.length ? familiesCache.map(f => `
+                <label class="flex items-center gap-2 text-sm dark:text-slate-200 text-slate-800 cursor-pointer">
+                    <input type="checkbox" class="gift-audience-family w-4 h-4 rounded text-amber-600" value="${f.id}" ${familySet.has(f.id) ? 'checked' : ''}>
+                    <span>🏡 ${escapeHtml(f.name)}</span>
+                </label>`).join('') : '<p class="text-xs text-slate-500">Aucune famille disponible.</p>';
+            const people = Object.values(profilesCache).filter(p => p.id !== currentUser.id)
+                .sort((a,b) => (a.display_name || '').localeCompare(b.display_name || '', 'fr'));
+            userBox.innerHTML = people.length ? people.map(p => `
+                <label class="flex items-center gap-2 text-sm dark:text-slate-200 text-slate-800 cursor-pointer">
+                    <input type="checkbox" class="gift-audience-user w-4 h-4 rounded text-amber-600" value="${p.id}" ${userSet.has(p.id) ? 'checked' : ''}>
+                    <span>${escapeHtml(p.display_name)}</span>
+                </label>`).join('') : '<p class="text-xs text-slate-500">Aucun autre membre disponible.</p>';
+        }
+        function setGiftAudienceMode(mode, selectedFamilies = [], selectedUsers = []) {
+            const custom = mode === 'custom';
+            giftAudienceAll.checked = !custom;
+            giftAudienceCustom.checked = custom;
+            giftAudienceCustomPanel.classList.toggle('hidden', !custom);
+            document.getElementById('gift-audience-warning').classList.add('hidden');
+            renderGiftAudienceOptions(selectedFamilies, selectedUsers);
+        }
+        function readGiftAudienceSelection() {
+            const custom = giftAudienceCustom.checked;
+            return {
+                mode: custom ? 'custom' : 'all',
+                families: custom ? [...document.querySelectorAll('.gift-audience-family:checked')].map(x => x.value) : [],
+                users: custom ? [...document.querySelectorAll('.gift-audience-user:checked')].map(x => x.value) : []
+            };
+        }
+        async function saveGiftAudience(giftId, audience) {
+            let result = await sb.from('gift_visible_families').delete().eq('gift_id', giftId);
+            if (result.error) throw result.error;
+            result = await sb.from('gift_visible_users').delete().eq('gift_id', giftId);
+            if (result.error) throw result.error;
+            if (audience.mode === 'custom' && audience.families.length) {
+                result = await sb.from('gift_visible_families').insert(audience.families.map(family_id => ({ gift_id: giftId, family_id })));
+                if (result.error) throw result.error;
+            }
+            if (audience.mode === 'custom' && audience.users.length) {
+                result = await sb.from('gift_visible_users').insert(audience.users.map(user_id => ({ gift_id: giftId, user_id })));
+                if (result.error) throw result.error;
+            }
+        }
+        document.querySelectorAll('input[name="gift-audience-mode"]').forEach(r => r.addEventListener('change', () => {
+            giftAudienceCustomPanel.classList.toggle('hidden', !giftAudienceCustom.checked);
+            document.getElementById('gift-audience-warning').classList.add('hidden');
+        }));
 
         function openGiftModal(giftId = null) {
             document.getElementById('gift-id-input').value = '';
@@ -2584,6 +2691,8 @@
             document.getElementById('gift-description').value = '';
             document.getElementById('btn-submit-gift').textContent = "Enregistrer";
             giftVisibilityContainer.classList.add('hidden');
+            giftAudienceContainer.classList.remove('hidden');
+            setGiftAudienceMode('all');
 
             if (giftId) {
                 document.getElementById('modal-gift-title').textContent = "Modifier le cadeau";
@@ -2595,6 +2704,7 @@
                     document.getElementById('gift-priority').value = gift.priority || 2;
                     document.getElementById('gift-link').value = gift.link || '';
                     document.getElementById('gift-description').value = gift.description || '';
+                    setGiftAudienceMode(gift.visibility_mode || 'all', giftVisibleFamiliesCache[gift.id] || [], giftVisibleUsersCache[gift.id] || []);
                 }
             } else {
                 const targetName = activeListOwnerId ? (allKidsCache[activeListOwnerId] ? allKidsCache[activeListOwnerId].name : 'de l\'enfant') : 'de votre liste';
@@ -2623,6 +2733,8 @@
             const targetName = ownerId && profilesCache[ownerId] ? profilesCache[ownerId].display_name : (kidId && allKidsCache[kidId] ? allKidsCache[kidId].name : 'du proche');
             
             if (isSuggestion) {
+                giftAudienceContainer.classList.add('hidden');
+                setGiftAudienceMode('all');
                 document.getElementById('modal-gift-title').textContent = `Suggérer une idée à ${targetName}`;
                 document.getElementById('btn-submit-gift').textContent = "Envoyer la suggestion";
 
@@ -2631,6 +2743,10 @@
                 giftVisibleCheckbox.checked = false;
                 visibilityLabelText.textContent = `Visible pour ${targetName} (il/elle verra cette idée dans sa liste)`;
             } else {
+                const kidObjForAudience = kidId ? allKidsCache[kidId] : null;
+                const canChooseAudience = !!kidObjForAudience && isKidParent(kidObjForAudience, currentUser.id);
+                giftAudienceContainer.classList.toggle('hidden', !canChooseAudience);
+                setGiftAudienceMode('all');
                 document.getElementById('modal-gift-title').textContent = `Ajouter un cadeau pour ${targetName}`;
                 document.getElementById('btn-submit-gift').textContent = "Enregistrer";
                 giftVisibilityContainer.classList.add('hidden');
@@ -2664,6 +2780,8 @@
             // CHANGEMENT 2 : Réglage de visibilité à l'édition d'une suggestion existante
             const targetName = tempFamilyOwnerId && profilesCache[tempFamilyOwnerId] ? profilesCache[tempFamilyOwnerId].display_name : 'du destinataire';
             giftVisibilityContainer.classList.remove('hidden');
+            giftAudienceContainer.classList.add('hidden');
+            setGiftAudienceMode('all');
             giftVisibleCheckbox.checked = !!foundGift.visible_to_owner;
             visibilityLabelText.textContent = `Visible pour ${targetName} (il/elle verra cette idée dans sa liste)`;
 
@@ -2688,20 +2806,31 @@
             const link = document.getElementById('gift-link').value.trim() || null;
             const description = document.getElementById('gift-description').value.trim() || null;
             const visibleToOwner = giftVisibleCheckbox.checked;
+            const audience = giftAudienceContainer.classList.contains('hidden')
+                ? { mode: 'all', families: [], users: [] }
+                : readGiftAudienceSelection();
+            if (audience.mode === 'custom' && audience.families.length === 0 && audience.users.length === 0) {
+                document.getElementById('gift-audience-warning').classList.remove('hidden');
+                return;
+            }
 
             try {
+                let savedGiftId = giftId || null;
                 if (giftId) {
                     let updatePayload = {
-                        title, price, priority, link, description
+                        title, price, priority, link, description,
+                        visibility_mode: audience.mode
                     };
                     if (isSuggestionModal) {
                         updatePayload.visible_to_owner = visibleToOwner;
                     }
                     const { error } = await sb.from('gifts').update(updatePayload).eq('id', giftId);
                     if (error) throw error;
+                    savedGiftId = giftId;
                 } else {
                     let payload = {
-                        title, price, priority, link, description
+                        title, price, priority, link, description,
+                        visibility_mode: audience.mode
                     };
 
                     if (tempFamilyOwnerId || tempFamilyKidId) {
@@ -2727,14 +2856,24 @@
                         payload.visible_to_owner = true;
                     }
 
+                    // Générer l'UUID côté application évite le SELECT immédiat après INSERT,
+                    // qui peut être refusé par la politique RLS de lecture.
+                    const newGiftId = crypto.randomUUID();
+                    payload.id = newGiftId;
+
                     const { error } = await sb.from('gifts').insert(payload);
                     if (error) throw error;
+                    savedGiftId = newGiftId;
+                }
+
+                if (!giftAudienceContainer.classList.contains('hidden') && savedGiftId) {
+                    await saveGiftAudience(savedGiftId, audience);
                 }
 
                 modalGift.classList.add('hidden');
                 await refreshAllData();
             } catch (err) {
-                showAlert("Erreur", "Impossible d'enregistrer ce cadeau.");
+                showAlert("Erreur", withDbDetail("Impossible d'enregistrer ce cadeau.", err));
             }
         });
 
