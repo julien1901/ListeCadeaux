@@ -670,6 +670,11 @@
             <form id="form-delivery" class="space-y-4">
                 <input type="hidden" id="dlv-gift-id">
                 <input type="hidden" id="dlv-mode" value="edit">
+                    <div>
+                        <label for="dlv-price" class="block text-xs font-semibold uppercase tracking-wider dark:text-slate-400 text-slate-600 mb-1"><i class="fa-solid fa-euro-sign text-amber-500 mr-1"></i> Prix d'achat réel (€)</label>
+                        <input type="number" id="dlv-price" min="0" max="99999999" step="0.01" required class="w-full dark:bg-slate-800 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 focus:outline-none focus:border-amber-500" placeholder="Montant réellement payé">
+                        <p class="text-xs dark:text-slate-400 text-slate-500 mt-1">Prérempli avec le prix du cadeau. Vous pouvez le corriger après l'achat.</p>
+                    </div>
                 <div>
                     <label for="dlv-date" class="block text-xs font-semibold uppercase tracking-wider dark:text-slate-400 text-slate-600 mb-1"><i class="fa-solid fa-truck-fast text-amber-500 mr-1"></i> Livraison estimée</label>
                     <input type="date" id="dlv-date" class="w-full dark:bg-slate-800 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 focus:outline-none focus:border-amber-500">
@@ -1500,11 +1505,23 @@
             return 'Inconnu';
         }
 
+        // Un achat groupé est réparti au prorata des participations enregistrées.
+        // Les réservations non achetées conservent leur part prévisionnelle.
+        function getMyReservationAmount(res, part, gift) {
+            const share = Number(part && part.share) || 0;
+            if (res.status !== 'bought' && res.status !== 'wrapped') return share;
+            const paid = res.purchase_price == null ? Number(gift && gift.price) || 0 : Number(res.purchase_price);
+            const participants = res.reservation_participants || [];
+            const sum = participants.reduce((n, p) => n + (Number(p.share) || 0), 0);
+            if (sum > 0) return paid * share / sum;
+            return participants.length ? paid / participants.length : 0;
+        }
         // Somme de mes parts dans les réservations / cagnottes, au total et par destinataire
         function computeMySpending() {
             const giftTarget = {};
+            const giftsById = {};
             Object.entries(familyGiftsCache).forEach(([tid, list]) => {
-                list.forEach(g => { giftTarget[g.id] = tid; });
+                list.forEach(g => { giftTarget[g.id] = tid; giftsById[g.id] = g; });
             });
 
             const out = { total: 0, bought: 0, pending: 0, count: 0, byTarget: {} };
@@ -1515,7 +1532,7 @@
                 if (!part) return;
                 const tid = giftTarget[r.gift_id];
                 if (!tid) return;
-                const share = parseFloat(part.share) || 0;
+                const share = getMyReservationAmount(r, part, giftsById[r.gift_id]);
                 const isBought = r.status === 'bought' || r.status === 'wrapped';
 
                 out.total += share;
@@ -2429,7 +2446,7 @@
                     ${gift.description ? `<p class="gcard-desc dark:text-slate-400 text-slate-600">${escapeHtml(gift.description)}</p>` : ''}
                     ${gift.link ? `<a href="${escapeHtml(gift.link)}" target="_blank" rel="noopener noreferrer" class="gcard-link text-amber-500 dark:text-amber-400 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square"></i> Voir le produit</a>` : ''}
                     ${potHtml}
-                    ${(status === 'bought' && showComments) ? deliveryInfoHtml(res, gid, isParticipant) : ''}
+                    ${((status === 'bought' || status === 'wrapped') && showComments) ? deliveryInfoHtml(res, gid, isParticipant) : ''}
                     <div class="gcard-foot">
                         ${primaryHtml}
                         ${(commentBtnHtml || menuHtml) ? `<div class="gcard-tools">${commentBtnHtml}${menuHtml}</div>` : ''}
@@ -2566,7 +2583,9 @@
 
                 const statusNames = { 'reserved': '🟠 Réservé', 'bought': '🔵 Acheté', 'wrapped': '🎁 Emballé' };
                 const myPart = res.reservation_participants.find(p => p.user_id === currentUser.id);
-                const myShareHTML = myPart ? formatPriceHTML(myPart.share || 0) : formatPriceHTML(0);
+                const myShareHTML = myPart ? formatPriceHTML(getMyReservationAmount(res, myPart, gift)) : formatPriceHTML(0);
+                const isPurchased = res.status === 'bought' || res.status === 'wrapped';
+                const actualPriceHtml = isPurchased ? `<span class="dark:text-slate-300 text-slate-600 text-xs">Payé : <strong>${formatEuro(res.purchase_price == null ? gift.price : res.purchase_price)}</strong></span>` : '';
 
                 const row = document.createElement('div');
                 row.className = 'gift-row gift-row--resa';
@@ -2576,10 +2595,11 @@
                         <div class="gift-meta">
                             <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-500/20 text-amber-500 dark:text-amber-300 border border-amber-500/30">${statusNames[res.status] || res.status}</span>
                             <span class="text-xs dark:text-slate-400 text-slate-600">Pour : <strong class="text-amber-500 dark:text-amber-400">${escapeHtml(ownerName)}</strong></span>
-                            ${gift.price ? `<span class="dark:text-slate-300 text-slate-600 text-xs">Total : ~ ${formatPriceHTML(gift.price)}</span>` : ''}
+                                                          ${gift.price != null ? `<span class="dark:text-slate-300 text-slate-600 text-xs">Estimé : ${formatPriceHTML(gift.price)}</span>` : ''}
+                              ${actualPriceHtml}
                         </div>
                         <div class="text-xs dark:text-slate-300 text-slate-700 flex items-center gap-1.5">
-                            <span>Votre participation / part :</span> ${myShareHTML}
+                                                          <span>${isPurchased ? 'Votre dépense réelle :' : 'Votre participation prévue :'}</span> ${myShareHTML}
                         </div>
                         ${deliveryInfoHtml(res, gift.id, true)}
                     </div>
@@ -3087,11 +3107,11 @@
         }
 
         function deliveryInfoHtml(res, giftId, canEdit) {
-            if (!res || res.status !== 'bought') return '';
+            if (!res || (res.status !== 'bought' && res.status !== 'wrapped')) return '';
             const date = parseLocalDate(res.estimated_delivery);
             const place = (res.pickup_location || '').trim();
             if (!date && !place) {
-                return canEdit ? `<div class="gdeliv"><button type="button" class="btn-edit-delivery gdeliv-add" data-gift-id="${giftId}"><i class="fa-solid fa-truck-fast"></i> Ajouter la livraison / le lieu de collecte</button></div>` : '';
+                return canEdit ? `<div class="gdeliv"><button type="button" class="btn-edit-delivery gdeliv-add" data-gift-id="${giftId}"><i class="fa-solid fa-truck-fast"></i> Modifier le prix / la livraison / le lieu de collecte</button></div>` : '';
             }
             let dateChip = '';
             if (date) {
@@ -3106,7 +3126,7 @@
                 dateChip = `<span class="gdeliv-chip ${(late || afterXmas) ? 'is-late' : ''}"><i class="fa-solid fa-truck-fast"></i> ${escapeHtml(label)} <em>(${rel})</em>${afterXmas ? ' ⚠️ après Noël' : ''}</span>`;
             }
             const placeChip = place ? `<span class="gdeliv-chip"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(place)}</span>` : '';
-            const editBtn = canEdit ? `<button type="button" class="btn-edit-delivery gdeliv-edit" data-gift-id="${giftId}" title="Modifier la livraison / collecte" aria-label="Modifier la livraison / collecte"><i class="fa-solid fa-pen"></i></button>` : '';
+            const editBtn = canEdit ? `<button type="button" class="btn-edit-delivery gdeliv-edit" data-gift-id="${giftId}" title="Modifier le prix d'achat et la livraison" aria-label="Modifier le prix d'achat et la livraison"><i class="fa-solid fa-pen"></i></button>` : '';
             return `<div class="gdeliv">${dateChip}${placeChip}${editBtn}</div>`;
         }
 
@@ -3131,11 +3151,13 @@
             document.getElementById('dlv-mode').value = mode;
             document.getElementById('dlv-gift-name').textContent = gift ? gift.title : '';
             const isBuy = mode === 'bought';
-            document.getElementById('dlv-title').textContent = isBuy ? 'Cadeau acheté 🛍️' : 'Livraison & collecte 📦';
+            document.getElementById('dlv-title').textContent = isBuy ? 'Cadeau acheté 🛍️' : 'Prix d’achat & livraison 📦';
             document.getElementById('dlv-intro').textContent = isBuy
                 ? "Bravo ! Indiquez, si vous le souhaitez, quand le colis arrive et où le récupérer. Vous pourrez le modifier plus tard."
                 : "Mettez à jour la date de livraison estimée et le lieu de collecte.";
             document.getElementById('dlv-submit').textContent = isBuy ? "Confirmer l'achat" : 'Enregistrer';
+            const defaultPrice = res.purchase_price == null ? (gift && gift.price != null ? gift.price : 0) : res.purchase_price;
+            document.getElementById('dlv-price').value = Number(defaultPrice).toFixed(2);
             document.getElementById('dlv-date').value = res.estimated_delivery ? String(res.estimated_delivery).slice(0, 10) : '';
             document.getElementById('dlv-place').value = res.pickup_location || '';
 
@@ -3161,7 +3183,14 @@
             const res = reservationsCache[giftId];
             if (!res) { modalDelivery.classList.add('hidden'); return; }
 
+            const rawPrice = document.getElementById('dlv-price').value.trim();
+            const purchasePrice = Number(rawPrice);
+            if (!rawPrice || !Number.isFinite(purchasePrice) || purchasePrice < 0 || purchasePrice > 99999999) {
+                showAlert('Prix invalide', 'Indiquez un prix d’achat valide, supérieur ou égal à zéro.');
+                return;
+            }
             const payload = {
+                purchase_price: Math.round(purchasePrice * 100) / 100,
                 estimated_delivery: document.getElementById('dlv-date').value || null,
                 pickup_location: document.getElementById('dlv-place').value.trim() || null
             };
@@ -3171,23 +3200,14 @@
             submitBtn.disabled = true;
             try {
                 const { error } = await sb.from('reservations').update(payload).eq('id', res.id);
-                if (error && /estimated_delivery|pickup_location/i.test(`${error.message || ''} ${error.details || ''}`)) {
-                    // Migration SQL pas encore exécutée : on ne bloque pas le passage en « Acheté »
-                    if (mode === 'bought') {
-                        const { error: e2 } = await sb.from('reservations').update({ status: 'bought' }).eq('id', res.id);
-                        if (e2) throw e2;
-                    }
-                    modalDelivery.classList.add('hidden');
-                    await refreshAllData();
-                    showAlert("Migration SQL requise", (mode === 'bought' ? "Le cadeau est bien passé en « Acheté », mais l" : "L") +
-                        "a date de livraison et le lieu de collecte n'ont pas pu être enregistrés : la base n'a pas encore les colonnes nécessaires. Exécutez la migration SQL fournie, puis réessayez.");
-                    return;
+                if (error && /purchase_price|estimated_delivery|pickup_location|schema cache/i.test(`${error.message || ''} ${error.details || ''}`)) {
+                    throw new Error('Migration SQL requise : ajoutez la colonne purchase_price dans Supabase avant de confirmer cet achat. ' + (error.message || ''));
                 }
                 if (error) throw error;
                 modalDelivery.classList.add('hidden');
                 await refreshAllData();
             } catch (err) {
-                showAlert("Erreur", withDbDetail("Impossible d'enregistrer la livraison.", err));
+                showAlert("Erreur", withDbDetail("Impossible d'enregistrer le prix d'achat et la livraison.", err));
             } finally {
                 submitBtn.disabled = false;
             }
