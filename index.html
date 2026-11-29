@@ -166,7 +166,13 @@
         .resa-row-bought { border-left-color:#3b82f6; }
         .resa-row-received { border-left-color:#06b6d4; }
         .resa-row-wrapped { border-left-color:#a855f7; }
-        .reservation-member-header { display:flex; justify-content:space-between; align-items:center; gap:.75rem; margin:.65rem 0 0; padding:.35rem .85rem; border-radius:0; border:0; border-bottom:1px solid rgba(217,119,6,.55); background:rgba(245,158,11,.07); font-size:.82rem; line-height:1.3; font-weight:700; }
+        /* Intertitre discret intégré à la liste, sans bandeau ni fond. */
+        .reservation-member-header { display:flex; align-items:center; gap:.7rem; margin:.45rem 0 0; padding:.5rem 1rem .3rem; border:0; border-radius:0; background:transparent; font-size:.82rem; line-height:1.3; font-weight:700; color:#b45309; }
+        .dark .reservation-member-header { color:#fbbf24; }
+        .reservation-member-header::after { content:""; flex:1; min-width:1rem; height:1px; background:rgba(148,163,184,.28); }
+        .reservation-member-header .family-group-count { order:3; font-size:.7rem; font-weight:500; color:#64748b; opacity:1; }
+        .dark .reservation-member-header .family-group-count { color:#94a3b8; }
+        #my-reservations-container > .reservation-member-header + .gift-row { border-top:0; }
         .family-group-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:1.25rem 0 .45rem; padding:.75rem 1rem; border-radius:14px; border-left:5px solid #64748b; background:rgba(100,116,139,.12); font-weight:750; font-size:.9rem; }
         .family-group-count { font-size:.75rem; font-weight:600; opacity:.8; white-space:nowrap; }
         .family-group-bought { border-color:#3b82f6; background:rgba(59,130,246,.13); }
@@ -2744,7 +2750,7 @@
                     const count = countsByOwner.get(ownerId) || 0;
                     const heading = document.createElement('div');
                     heading.className = 'reservation-member-header';
-                    heading.innerHTML = `<span><i class="fa-solid fa-gift mr-2"></i>${escapeHtml(ownerName)}</span><span class="family-group-count">${count} cadeau${count > 1 ? 'x' : ''}</span>`;
+                    heading.innerHTML = `<span><i class="fa-solid fa-user mr-1.5" aria-hidden="true"></i>${escapeHtml(ownerName)}</span><span class="family-group-count">${count} cadeau${count > 1 ? 'x' : ''}</span>`;
                     container.appendChild(heading);
                 }
 
@@ -2761,7 +2767,7 @@
                         <h4 class="gift-title dark:text-white text-slate-900" title="${escapeHtml(gift.title)}">${escapeHtml(gift.title)}</h4>
                         <div class="gift-meta">
                             <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold border ${resaColors[res.status] || resaColors.reserved}">${statusNames[res.status] || res.status}</span>
-                            <span class="text-xs dark:text-slate-400 text-slate-600">Pour : <strong class="text-amber-500 dark:text-amber-400">${escapeHtml(ownerName)}</strong></span>
+                            
                                                           ${gift.price != null ? `<span class="dark:text-slate-300 text-slate-600 text-xs">Estimé : ${formatPriceHTML(gift.price)}</span>` : ''}
                               ${actualPriceHtml}
                         </div>
