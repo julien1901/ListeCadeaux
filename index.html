@@ -166,20 +166,34 @@
         .resa-row-bought { border-left-color:#3b82f6; }
         .resa-row-received { border-left-color:#06b6d4; }
         .resa-row-wrapped { border-left-color:#a855f7; }
-        /* Intertitre discret intégré à la liste, sans bandeau ni fond. */
-        .reservation-member-header { display:flex; align-items:center; gap:.7rem; margin:.45rem 0 0; padding:.5rem 1rem .3rem; border:0; border-radius:0; background:transparent; font-size:.82rem; line-height:1.3; font-weight:700; color:#b45309; }
+        /* Les reservations reprennent les cartes de la vue Famille, sans changer leur contenu. */
+        #my-reservations-container { background:transparent; border:0; box-shadow:none; overflow:visible; display:flex; flex-direction:column; gap:.5rem; }
+        #my-reservations-container > .gift-row--resa { border:1px solid rgba(148,163,184,.22); border-left:4px solid; border-radius:14px; padding:.8rem 1rem; margin:0; }
+        #my-reservations-container > .resa-row-reserved { border-left-color:#f59e0b; }
+        #my-reservations-container > .resa-row-bought { border-left-color:#3b82f6; }
+        #my-reservations-container > .resa-row-received { border-left-color:#06b6d4; }
+        #my-reservations-container > .resa-row-wrapped { border-left-color:#a855f7; }
+        #my-reservations-container .gift-meta > span:first-child { border-radius:999px; }
+        .reservation-member-header { display:flex; align-items:center; gap:.7rem; margin:1rem 0 .15rem; padding:.15rem .2rem; border:0; border-radius:0; background:transparent; font-size:.84rem; line-height:1.4; font-weight:700; color:#b45309; }
         .dark .reservation-member-header { color:#fbbf24; }
-        .reservation-member-header::after { content:""; flex:1; min-width:1rem; height:1px; background:rgba(148,163,184,.28); }
-        .reservation-member-header .family-group-count { order:3; font-size:.7rem; font-weight:500; color:#64748b; opacity:1; }
+        .reservation-member-header::after { content:""; flex:1; min-width:1rem; height:1px; background:rgba(148,163,184,.35); }
+        .reservation-member-header .family-group-count { order:3; color:#64748b; font-weight:500; font-size:.72rem; opacity:1; }
         .dark .reservation-member-header .family-group-count { color:#94a3b8; }
-        #my-reservations-container > .reservation-member-header + .gift-row { border-top:0; }
-        .family-group-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:1.25rem 0 .45rem; padding:.75rem 1rem; border-radius:14px; border-left:5px solid #64748b; background:rgba(100,116,139,.12); font-weight:750; font-size:.9rem; }
-        .family-group-count { font-size:.75rem; font-weight:600; opacity:.8; white-space:nowrap; }
-        .family-group-bought { border-color:#3b82f6; background:rgba(59,130,246,.13); }
-        .family-group-received { border-color:#06b6d4; background:rgba(6,182,212,.13); }
-        .family-group-reserved { border-color:#f59e0b; background:rgba(245,158,11,.13); }
-        .family-group-available { border-color:#10b981; background:rgba(16,185,129,.13); }
-        .family-group-wrapped { border-color:#a855f7; background:rgba(168,85,247,.13); }
+        /* Intertitres de statut : meme presentation sobre que Ma hotte. */
+        .family-group-header { display:flex; align-items:center; gap:.7rem; margin:1rem 0 .15rem; padding:.15rem .2rem; border:0; border-radius:0; background:transparent; font-size:.84rem; line-height:1.4; font-weight:700; }
+        .family-group-header::after { content:""; flex:1; min-width:1rem; height:1px; background:rgba(148,163,184,.35); }
+        .family-group-header .family-group-count { order:3; color:#64748b; font-size:.72rem; font-weight:500; opacity:1; }
+        .dark .family-group-header .family-group-count { color:#94a3b8; }
+        .family-group-bought { color:#2563eb; }
+        .family-group-received { color:#0891b2; }
+        .family-group-reserved { color:#d97706; }
+        .family-group-available { color:#059669; }
+        .family-group-wrapped { color:#9333ea; }
+        .dark .family-group-bought { color:#60a5fa; }
+        .dark .family-group-received { color:#22d3ee; }
+        .dark .family-group-reserved { color:#fbbf24; }
+        .dark .family-group-available { color:#34d399; }
+        .dark .family-group-wrapped { color:#c084fc; }
         .status-toast { position:fixed; z-index:99999; bottom:24px; left:50%; transform:translateX(-50%); padding:12px 20px; border-radius:14px; background:#065f46; color:white; box-shadow:0 12px 35px rgba(0,0,0,.3); font-size:14px; font-weight:650; max-width:calc(100vw - 32px); text-align:center; }
         .gcard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
         .gcard-title { font-weight: 700; font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere;
@@ -475,7 +489,7 @@
                         </div>
 
                         <!-- 3 Onglets Principaux compacts sur mobile, grille horizontale -->
-                        <div class="grid grid-cols-3 sm:flex sm:flex-wrap dark:bg-slate-800/90 bg-slate-100 rounded-2xl p-1.5 border dark:border-slate-700 border-slate-200 gap-1 sm:gap-0">
+                        <div class="grid grid-cols-4 sm:flex sm:flex-wrap dark:bg-slate-800/90 bg-slate-100 rounded-2xl p-1.5 border dark:border-slate-700 border-slate-200 gap-1 sm:gap-0">
                             <button type="button" id="nav-tab-mylist" class="px-2 sm:px-4 py-2 rounded-xl font-semibold text-[11px] sm:text-xs uppercase tracking-wider transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-red-600 to-amber-600 text-white shadow">
                                 <i class="fa-solid fa-gift"></i> <span class="truncate">Ma Liste</span>
                             </button>
@@ -483,8 +497,9 @@
                                 <i class="fa-solid fa-users"></i> <span class="truncate">Famille</span>
                             </button>
                             <button type="button" id="nav-tab-reservations" class="px-2 sm:px-4 py-2 rounded-xl font-semibold text-[11px] sm:text-xs uppercase tracking-wider transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 dark:text-slate-400 text-slate-600 dark:hover:text-white hover:text-slate-900">
-                                <i class="fa-solid fa-bag-shopping"></i> <span class="truncate">Résas</span>
+                                <i class="fa-solid fa-bag-shopping"></i> <span class="truncate">Ma hotte</span>
                             </button>
+                            <button type="button" id="nav-tab-delivery" class="px-2 sm:px-4 py-2 rounded-xl font-semibold text-[11px] sm:text-xs uppercase tracking-wider transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 dark:text-slate-400 text-slate-600"><i class="fa-solid fa-truck-fast"></i><span class="truncate">Livraisons</span></button>
                         </div>
                     </div>
                 </div>
@@ -572,9 +587,10 @@
 
 
                 <!-- ================= ONGLET C : MES RESERVATIONS ================= -->
+                <div id="tab-content-delivery" class="hidden space-y-4"><div class="dark:bg-slate-900/80 bg-white/90 border dark:border-slate-800 border-slate-200 rounded-2xl p-4"><h2 class="font-bold text-xl text-amber-500">Cadeaux en cours de livraison</h2><p class="text-xs text-slate-500 mt-1">Cadeaux achetés, pas encore marqués comme reçus.</p></div><div id="delivery-list" class="space-y-3"></div></div>
                 <div id="tab-content-reservations" class="space-y-4 sm:space-y-6 hidden">
                     <div class="dark:bg-slate-900/80 bg-white/90 border dark:border-slate-800 border-slate-200 p-4 sm:p-6 rounded-3xl shadow-xl transition-colors duration-300">
-                        <h2 class="font-christmas text-2xl sm:text-3xl font-bold text-amber-500 dark:text-amber-400 tracking-wide">Mes Réservations & Participations</h2>
+                        <h2 class="font-christmas text-2xl sm:text-3xl font-bold text-amber-500 dark:text-amber-400 tracking-wide">Ma hotte</h2>
                         <p class="text-xs dark:text-slate-400 text-slate-600 mt-1">Retrouvez ici tous les cadeaux que vous avez réservés ou auxquels vous participez en cagnotte.</p>
                     </div>
 
@@ -1208,15 +1224,17 @@
         const navTabMylist = document.getElementById('nav-tab-mylist');
         const navTabFamily = document.getElementById('nav-tab-family');
         const navTabReservations = document.getElementById('nav-tab-reservations');
+        const navTabDelivery = document.getElementById('nav-tab-delivery');
         const tabContentMylist = document.getElementById('tab-content-mylist');
         const tabContentFamily = document.getElementById('tab-content-family');
         const tabContentReservations = document.getElementById('tab-content-reservations');
+        const tabContentDelivery = document.getElementById('tab-content-delivery');
 
         function switchTab(activeTab) {
-            [navTabMylist, navTabFamily, navTabReservations].forEach(t => {
+            [navTabMylist, navTabFamily, navTabReservations, navTabDelivery].forEach(t => {
                 t.className = 'px-2 sm:px-4 py-2 rounded-xl font-semibold text-[11px] sm:text-xs uppercase tracking-wider transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 dark:text-slate-400 text-slate-600 dark:hover:text-white hover:text-slate-900';
             });
-            [tabContentMylist, tabContentFamily, tabContentReservations].forEach(c => c.classList.add('hidden'));
+            [tabContentMylist, tabContentFamily, tabContentReservations, tabContentDelivery].forEach(c => c.classList.add('hidden'));
 
             if (activeTab === 'mylist') {
                 navTabMylist.className = 'px-2 sm:px-4 py-2 rounded-xl font-semibold text-[11px] sm:text-xs uppercase tracking-wider transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-red-600 to-amber-600 text-white shadow';
@@ -1224,6 +1242,10 @@
             } else if (activeTab === 'family') {
                 navTabFamily.className = 'px-2 sm:px-4 py-2 rounded-xl font-semibold text-[11px] sm:text-xs uppercase tracking-wider transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-red-600 to-amber-600 text-white shadow';
                 tabContentFamily.classList.remove('hidden');
+            } else if (activeTab === 'delivery') {
+                navTabDelivery.className = 'px-2 sm:px-4 py-2 rounded-xl font-semibold text-[11px] sm:text-xs uppercase tracking-wider bg-gradient-to-r from-red-600 to-amber-600 text-white shadow';
+                tabContentDelivery.classList.remove('hidden');
+                renderDeliveries();
             } else if (activeTab === 'reservations') {
                 navTabReservations.className = 'px-2 sm:px-4 py-2 rounded-xl font-semibold text-[11px] sm:text-xs uppercase tracking-wider transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-red-600 to-amber-600 text-white shadow';
                 tabContentReservations.classList.remove('hidden');
@@ -1234,6 +1256,7 @@
         navTabMylist.addEventListener('click', () => switchTab('mylist'));
         navTabFamily.addEventListener('click', () => switchTab('family'));
         navTabReservations.addEventListener('click', () => switchTab('reservations'));
+        navTabDelivery.addEventListener('click', () => switchTab('delivery'));
 
 
         // ================= CHARGEMENT & SYNCHRONISATION DONNÉES =================
@@ -1319,6 +1342,7 @@
                 await loadComments();
 
                 // Rendu des vues
+                await loadMemberBudgets();
                 renderSpending();
                 renderSettings();
                 renderActiveListSelector();
@@ -1655,27 +1679,116 @@
                     <h3 class="font-bold text-sm sm:text-base dark:text-slate-200 text-slate-800 mb-3"><i class="fa-solid fa-coins text-amber-500 mr-1.5"></i> Mes dépenses</h3>
                     ${budgetHtml}
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-                        ${statBox('Total engagé', formatEuro(sp.total))}
+                        ${statBox('Acheté + réservé', formatEuro(sp.total))}
                         ${statBox('Déjà acheté', formatEuro(sp.bought))}
-                        ${statBox('Reste à acheter', formatEuro(sp.pending))}
+                        ${statBox('Solde à dépenser', budget > 0 ? formatEuro(budget - sp.total) : 'Budget non défini')}
                     </div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Par membre de la famille</p>
-                    <div class="space-y-3">${rowsHtml}</div>
+                    <div id="reservation-projection"></div>
+
                 `;
+                renderReservationProjection();
             }
 
             // --- En-tête de la vue Famille ---
             renderFamilyTargetSpent(sp);
         }
 
+        function reservationDetails() {
+            if (!currentUser) return [];
+            const ownerByGift = new Map();
+            Object.entries(familyGiftsCache).forEach(([id, gifts]) => gifts.forEach(g => ownerByGift.set(String(g.id), {id, gift:g})));
+            return Object.values(reservationsCache).filter(r => (r.reservation_participants || []).some(p => p.user_id === currentUser.id)).map(r => {
+                const info = ownerByGift.get(String(r.gift_id));
+                if (!info) return null;
+                const part = (r.reservation_participants || []).find(p => p.user_id === currentUser.id);
+                const amount = Math.max(0, Number(getMyReservationAmount(r, part, info.gift)) || 0);
+                return {res:r, gift:info.gift, ownerId:info.id, ownerType: allKidsCache[info.id] ? 'kid' : 'profile', owner: profilesCache[info.id]?.display_name || allKidsCache[info.id]?.name || 'Membre', amount};
+            }).filter(Boolean);
+        }
+        // Budgets personnels par destinataire, stockes dans Supabase.
+        let memberBudgets = {};
+        async function loadMemberBudgets() {
+            const {data,error} = await sb.from('member_budgets').select('target_id,target_type,amount').eq('user_id',currentUser.id);
+            if (error) { console.warn('Budgets indisponibles :',error.message); return; }
+            memberBudgets = {};
+            (data || []).forEach(b => { memberBudgets[b.target_type + ':' + b.target_id] = Number(b.amount); });
+        }
+        function memberBudget(type,id) { return memberBudgets[type + ':' + id]; }
+        async function editMemberBudget() {
+            if (!selectedFamilyTarget || !currentUser) return;
+            const target = {...selectedFamilyTarget};
+            const old = memberBudget(target.type,target.id);
+            const input = await showPrompt('Budget pour ' + target.name,'Montant alloué en euros (laisser vide pour supprimer) :','Budget (€)',old == null ? '' : String(old));
+            if (input === null) return;
+            const raw = String(input).trim().replace(',','.');
+            if (raw && (!/^\d+(\.\d{1,2})?$/.test(raw) || !Number.isFinite(Number(raw)) || Number(raw)>10000000)) {
+                showAlert('Budget invalide','Saisissez un montant positif avec au maximum deux décimales.');return;
+            }
+            try {
+                let error;
+                if (!raw) ({error} = await sb.from('member_budgets').delete().eq('user_id',currentUser.id).eq('target_id',target.id).eq('target_type',target.type));
+                else ({error} = await sb.from('member_budgets').upsert({user_id:currentUser.id,target_id:target.id,target_type:target.type,amount:Number(raw)},{onConflict:'user_id,target_type,target_id'}));
+                if (error) throw error;
+                if (!raw) delete memberBudgets[target.type + ':' + target.id];
+                else memberBudgets[target.type + ':' + target.id] = Number(raw);
+                renderFamilyTargetSpent();renderReservationProjection();
+                showStatusToast('Budget enregistré');
+            } catch(e) { console.error(e);showAlert('Erreur budget',e.message || 'Enregistrement impossible. Vérifiez la table Supabase.'); }
+        }
+        function renderReservationProjection() {
+            const el = document.getElementById('reservation-projection');
+            if (!el) return;
+            const rows = new Map();
+            reservationDetails().forEach(x => {
+                const a = rows.get(x.owner) || {reserved:0, bought:0, ownerId:x.ownerId, ownerType:x.ownerType};
+                if (x.res.status === 'reserved') a.reserved += x.amount;
+                else if (['bought','received','wrapped'].includes(x.res.status)) a.bought += x.amount;
+                rows.set(x.owner,a);
+            });
+            // Echelle commune : la barre la plus longue correspond au montant total le plus eleve.
+            const maxTotal = Math.max(1, ...[...rows.values()].map(v => v.reserved + v.bought));
+            const line = (name, v) => {
+                const total = v.reserved + v.bought;
+                const budget = memberBudget(v.ownerType,v.ownerId);
+                const overBudget = budget != null && total > budget;
+                const reservedWidth = 100 * v.reserved / maxTotal;
+                const boughtWidth = 100 * v.bought / maxTotal;
+                return `<div class="py-2.5 border-b dark:border-slate-700 border-slate-200">
+                    <div class="flex items-center justify-between gap-3 mb-1.5 text-xs">
+                        <span class="font-semibold truncate">${escapeHtml(name)}</span>
+                        <span class="font-bold tabular-nums whitespace-nowrap">${formatEuro(total)}</span>
+                    </div>
+                    <div class="flex h-3 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700" role="img" aria-label="${escapeHtml(name)} : ${formatEuro(v.bought)} achetés, ${formatEuro(v.reserved)} réservés">
+                        <div class="h-full bg-amber-500" style="width:${boughtWidth}%" title="Acheté : ${formatEuro(v.bought)}"></div>
+                        <div class="h-full bg-blue-500" style="width:${reservedWidth}%" title="Réservé : ${formatEuro(v.reserved)}"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] mt-1"><span class="text-amber-500">${formatEuro(v.bought)} acheté</span><span class="text-blue-500">${formatEuro(v.reserved)} réservé</span><span class="${overBudget ? 'text-red-600 dark:text-red-400 font-bold' : 'text-slate-500'}">${budget == null ? 'Budget non défini' : `${formatEuro(budget)} budgété`}${overBudget ? ` · Dépassement de ${formatEuro(total - budget)}` : ''}</span></div>
+                </div>`;
+            };
+            el.innerHTML = `<h3 class="text-sm font-bold mb-2">Répartition des achats par membre</h3><p class="text-xs text-slate-500 mb-3"><span class="text-blue-500">● Réservé (prévisionnel)</span> · <span class="text-amber-500">● Acheté (réel, y compris reçu et emballé)</span></p>${[...rows.entries()].sort((a,b)=>(b[1].reserved+b[1].bought)-(a[1].reserved+a[1].bought)).map(([name,v])=>line(name,v)).join('')}`;
+        }
+        function renderDeliveries() {
+            const el = document.getElementById('delivery-list');
+            if (!el) return;
+            const gifts = reservationDetails().filter(x => x.res.status === 'bought');
+            el.innerHTML = gifts.length ? gifts.map(x => `<div class="dark:bg-slate-900/80 bg-white/90 border-l-4 border-blue-500 rounded-xl p-4 shadow-sm"><div class="flex justify-between gap-3"><div class="min-w-0"><p class="font-semibold">${escapeHtml(x.gift.title)}</p><p class="text-xs text-slate-500">Pour ${escapeHtml(x.owner)}</p></div><span class="text-xs text-blue-500 font-semibold">Acheté</span></div>${deliveryInfoHtml(x.res,x.gift.id,true)}<div class="mt-3 flex justify-end"><button type="button" class="delivery-mark-received px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold" data-gift-id="${escapeHtml(String(x.gift.id))}"><i class="fa-solid fa-check mr-1"></i> Marquer comme reçu</button></div></div>`).join('') : '<p class="text-sm text-slate-500 p-5">Aucun cadeau en cours de livraison.</p>';
+        }
+        document.getElementById('delivery-list').addEventListener('click', e => {
+            const btn = e.target.closest('.delivery-mark-received');
+            if (!btn || btn.disabled) return;
+            btn.disabled = true;
+            updateReservationStatus(btn.dataset.giftId, 'received').finally(() => { if (btn.isConnected) btn.disabled = false; });
+        });
         function renderFamilyTargetSpent(sp) {
             const el = document.getElementById('family-target-spent');
             if (!el || !selectedFamilyTarget) return;
             sp = sp || computeMySpending();
             const t = sp.byTarget[selectedFamilyTarget.id];
+            const budget = memberBudget(selectedFamilyTarget.type,selectedFamilyTarget.id);
+            const budgetInfo = budget == null ? '' : ` pour un budget de <strong>${formatEuro(budget)}</strong>`;
             el.innerHTML = t
-                ? `<i class="fa-solid fa-coins text-amber-500"></i> Vous avez dépensé <strong class="text-amber-500 dark:text-amber-400">${formatEuro(t.total)}</strong> pour cette liste (${t.count} cadeau${t.count > 1 ? 'x' : ''}, dont ${formatEuro(t.bought)} déjà acheté)`
-                : `<i class="fa-solid fa-coins text-amber-500"></i> Vous n'avez encore rien dépensé pour cette liste`;
+                ? `<i class="fa-solid fa-coins text-amber-500"></i> Vous avez dépensé <strong class="text-amber-500 dark:text-amber-400">${formatEuro(t.total)}</strong> pour cette liste${budgetInfo} (${t.count} cadeau${t.count > 1 ? 'x' : ''}, dont ${formatEuro(t.bought)} déjà acheté)`
+                : `<i class="fa-solid fa-coins text-amber-500"></i> Vous n'avez encore rien dépensé pour cette liste${budgetInfo}`;
         }
 
         function updateBudgetDisplay() {
@@ -2383,6 +2496,13 @@
             renderFamilyTargetSpent();
 
             actionContainer.innerHTML = '';
+            const budgetButton = document.createElement('button');
+            budgetButton.type = 'button';
+            budgetButton.className = 'w-full sm:w-auto px-4 py-2 dark:bg-slate-800 bg-slate-100 dark:hover:bg-slate-700 hover:bg-slate-200 text-amber-500 border dark:border-slate-700 border-slate-300 rounded-xl text-xs font-semibold flex items-center justify-center gap-2';
+            budgetButton.innerHTML = '<i class="fa-solid fa-wallet"></i> Budget';
+            budgetButton.addEventListener('click',editMemberBudget);
+            actionContainer.appendChild(budgetButton);
+
             if (selectedFamilyTarget.type === 'kid') {
                 const btnAdd = document.createElement('button');
                 btnAdd.type = 'button';
@@ -2440,7 +2560,7 @@
                     const [label, icon, color] = groupLabels[groupStatus] || [groupStatus, 'fa-gift', 'slate'];
                     const header = document.createElement('div');
                     header.className = `family-group-header family-group-${groupStatus}`;
-                    header.innerHTML = `<span><i class="fa-solid ${icon} mr-2"></i>${label}</span><span class="family-group-count">${groupCounts[groupStatus]} cadeau${groupCounts[groupStatus] > 1 ? 'x' : ''}</span>`;
+                    header.innerHTML = `<span>${label}</span><span class="family-group-count">${groupCounts[groupStatus]} cadeau${groupCounts[groupStatus] > 1 ? 'x' : ''}</span>`;
                     container.appendChild(header);
                 }
 
@@ -2654,7 +2774,7 @@
 
         // ================= ONGLET C : MES RESERVATIONS =================
         const resaStatuses = ['reserved', 'bought', 'received', 'wrapped'];
-        const selectedResaStatuses = new Set(resaStatuses);
+        const selectedResaStatuses = new Set();
         const resaColors = {
             reserved: 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300',
             bought: 'border-blue-500 bg-blue-500/15 text-blue-700 dark:text-blue-300',
@@ -2676,7 +2796,7 @@
                 else selectedResaStatuses.add(btn.dataset.status);
             } else if (e.target.closest('#resa-status-reset')) {
                 selectedResaStatuses.clear();
-                resaStatuses.forEach(st => selectedResaStatuses.add(st));
+                // Aucun filtre actif : tous les statuts sont visibles.
             } else return;
             updateResaFilterButtons();
             renderMyReservations();
@@ -2684,6 +2804,7 @@
         updateResaFilterButtons();
 
         function renderMyReservations() {
+            renderDeliveries();
             const container = document.getElementById('my-reservations-container');
             const emptyEl = document.getElementById('my-reservations-empty');
             container.innerHTML = '';
@@ -2696,7 +2817,7 @@
                 }
             });
 
-            myResList = myResList.filter(res => selectedResaStatuses.has(res.status));
+            myResList = myResList.filter(res => selectedResaStatuses.size === 0 || selectedResaStatuses.has(res.status));
             if (myResList.length === 0) {
                 emptyEl.classList.remove('hidden');
                 container.classList.add('hidden');
@@ -2750,7 +2871,7 @@
                     const count = countsByOwner.get(ownerId) || 0;
                     const heading = document.createElement('div');
                     heading.className = 'reservation-member-header';
-                    heading.innerHTML = `<span><i class="fa-solid fa-user mr-1.5" aria-hidden="true"></i>${escapeHtml(ownerName)}</span><span class="family-group-count">${count} cadeau${count > 1 ? 'x' : ''}</span>`;
+                    heading.innerHTML = `<span>${escapeHtml(ownerName)}</span><span class="family-group-count">${count} cadeau${count > 1 ? 'x' : ''}</span>`;
                     container.appendChild(heading);
                 }
 
@@ -2761,13 +2882,13 @@
                 const actualPriceHtml = isPurchased ? `<span class="dark:text-slate-300 text-slate-600 text-xs">Payé : <strong>${formatEuro(res.purchase_price == null ? gift.price : res.purchase_price)}</strong></span>` : '';
 
                 const row = document.createElement('div');
-                row.className = `gift-row gift-row--resa resa-row-${res.status}`;
+                row.className = `gift-row gift-row--resa resa-row-${res.status} gcard gcard--${res.status} dark:bg-slate-900/80 bg-white/90`;
                 row.innerHTML = `
                     <div class="gift-main">
                         <h4 class="gift-title dark:text-white text-slate-900" title="${escapeHtml(gift.title)}">${escapeHtml(gift.title)}</h4>
                         <div class="gift-meta">
                             <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold border ${resaColors[res.status] || resaColors.reserved}">${statusNames[res.status] || res.status}</span>
-                            
+                            <span class="text-xs dark:text-slate-400 text-slate-600">Pour : <strong class="text-amber-500 dark:text-amber-400">${escapeHtml(ownerName)}</strong></span>
                                                           ${gift.price != null ? `<span class="dark:text-slate-300 text-slate-600 text-xs">Estimé : ${formatPriceHTML(gift.price)}</span>` : ''}
                               ${actualPriceHtml}
                         </div>
