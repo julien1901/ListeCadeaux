@@ -167,13 +167,12 @@
         .resa-row-received { border-left-color:#06b6d4; }
         .resa-row-wrapped { border-left-color:#a855f7; }
         /* Les reservations reprennent les cartes de la vue Famille, sans changer leur contenu. */
-        #my-reservations-container { background:transparent; border:0; box-shadow:none; overflow:visible; display:flex; flex-direction:column; gap:.5rem; }
-        #my-reservations-container > .gift-row--resa { border:1px solid rgba(148,163,184,.22); border-left:4px solid; border-radius:14px; padding:.8rem 1rem; margin:0; }
+        #my-reservations-container { background:transparent !important; border:0 !important; box-shadow:none !important; overflow:visible !important; display:flex; flex-direction:column; gap:.75rem; }
+        #my-reservations-container > .gcard { border-top-width:1px; }
         #my-reservations-container > .resa-row-reserved { border-left-color:#f59e0b; }
         #my-reservations-container > .resa-row-bought { border-left-color:#3b82f6; }
         #my-reservations-container > .resa-row-received { border-left-color:#06b6d4; }
         #my-reservations-container > .resa-row-wrapped { border-left-color:#a855f7; }
-        #my-reservations-container .gift-meta > span:first-child { border-radius:999px; }
         .reservation-member-header { display:flex; align-items:center; gap:.7rem; margin:1rem 0 .15rem; padding:.15rem .2rem; border:0; border-radius:0; background:transparent; font-size:.84rem; line-height:1.4; font-weight:700; color:#b45309; }
         .dark .reservation-member-header { color:#fbbf24; }
         .reservation-member-header::after { content:""; flex:1; min-width:1rem; height:1px; background:rgba(148,163,184,.35); }
@@ -311,6 +310,33 @@
         img, svg, video, canvas { max-width: 100%; }
         input, select, textarea, button { max-width: 100%; }
         main, header, section { max-width: 100vw; }
+
+        #tab-content-delivery .delivery-mark-received,
+        #personal-delivery-list .delivery-unified-actions > button[data-action] {display:inline-flex;align-items:center;justify-content:center;min-height:34px;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:650;line-height:1.25;cursor:pointer;}
+        #tab-content-delivery .delivery-mark-received, #personal-delivery-list button[data-action="receive"] {background:#0891b2;color:#fff;}
+        #personal-delivery-list .delivery-unified-actions > button[data-action="edit"] {background:rgba(148,163,184,.17);color:inherit;border:1px solid rgba(148,163,184,.3);}
+        #personal-delivery-list .delivery-unified-actions > button[data-action="delete"] {color:#dc2626;border:1px solid rgba(220,38,38,.25);}
+        #personal-delivery-list .delivery-status-pill {display:inline-flex;align-items:center;padding:4px 12px;border-radius:9999px;background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.35);font-weight:650;}
+        #personal-delivery-list > div {border-left:4px solid #3b82f6;}
+        #personal-delivery-list .gdeliv {margin-top:.45rem;}
+        #tab-content-delivery .delivery-menu{display:inline-block;position:relative;z-index:2}#tab-content-delivery .delivery-menu[open]{z-index:50}#tab-content-delivery .delivery-menu .gmenu-pop{right:0;left:auto;min-width:180px}#tab-content-delivery .delivery-menu .gmenu-pop button{display:flex;align-items:center;gap:.6rem;width:100%;padding:10px;text-align:left;font-size:12px;background:none;border:0;color:inherit;min-height:0;justify-content:flex-start}#tab-content-delivery .delivery-menu .gmenu-pop button:hover{background:rgba(148,163,184,.2)}
+
+        /* Cartes de livraison communes : mêmes styles pour cadeaux et colis personnels. */
+        #tab-content-delivery .delivery-unified-card { overflow:visible; padding:.85rem 1rem; }
+        #tab-content-delivery .delivery-unified-card.delivery-menu-open { z-index:100; }
+        #tab-content-delivery .delivery-unified-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin-top:.45rem; }
+        #tab-content-delivery .delivery-unified-meta .gdeliv { margin:.15rem 0; }
+        #tab-content-delivery .delivery-unified-actions { justify-content:flex-end; margin-top:.65rem; gap:.5rem; }
+        #tab-content-delivery .delivery-primary { display:inline-flex;align-items:center;gap:.4rem; padding:.5rem .8rem; border-radius:.75rem; background:#0891b2; color:white; font-size:.75rem; font-weight:650; }
+        #tab-content-delivery .delivery-primary:hover { background:#0e7490; }
+        #tab-content-delivery .delivery-menu { margin-left:0; }
+        #tab-content-delivery .delivery-menu .gmenu-pop { right:0; left:auto; min-width:14rem; }
+        #tab-content-delivery .delivery-menu .gmenu-pop button { display:flex; width:100%; gap:.6rem; text-align:left; padding:.55rem .7rem; border-radius:.6rem; font-size:.8rem; }
+        #tab-content-delivery .delivery-menu .gmenu-pop button:hover { background:rgba(148,163,184,.18); }
+        #tab-content-delivery .delivery-menu.gmenu-up .gmenu-pop { top:auto; bottom:calc(100% + 4px); }
+        #tab-content-delivery .delivery-unified-card .gcard-title { font-size:1rem; }
+        #personal-delivery-list > .delivery-unified-card.gcard--received { border-left-color:#06b6d4; }
+        #personal-delivery-list > .delivery-unified-card.gcard--bought { border-left-color:#3b82f6; }
     </style>
 
 <script>(window.BOOMR_mq=window.BOOMR_mq||[]).push(["addVar",{"rua.upush":"false","rua.cpush":"false","rua.upre":"false","rua.cpre":"false","rua.uprl":"false","rua.cprl":"false","rua.cprf":"false","rua.trans":"","rua.cook":"false","rua.ims":"false","rua.ufprl":"false","rua.cfprl":"false","rua.isuxp":"false","rua.texp":"norulematch","rua.ceh":"false","rua.ueh":"false","rua.ieh.st":"0"}]);</script>
@@ -587,7 +613,7 @@
 
 
                 <!-- ================= ONGLET C : MES RESERVATIONS ================= -->
-                <div id="tab-content-delivery" class="hidden space-y-4"><div class="dark:bg-slate-900/80 bg-white/90 border dark:border-slate-800 border-slate-200 rounded-2xl p-4"><h2 class="font-bold text-xl text-amber-500">Cadeaux en cours de livraison</h2><p class="text-xs text-slate-500 mt-1">Cadeaux achetés, pas encore marqués comme reçus.</p></div><div id="delivery-list" class="space-y-3"></div></div>
+                <div id="tab-content-delivery" class="hidden space-y-4"><div class="dark:bg-slate-900/80 bg-white/90 border dark:border-slate-800 border-slate-200 rounded-2xl p-4"><h2 class="font-bold text-xl text-amber-500">Cadeaux en cours de livraison</h2><p class="text-xs text-slate-500 mt-1">Cadeaux achetés, pas encore marqués comme reçus.</p></div><div class="flex justify-end"><button type="button" id="personal-add" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 text-white text-sm font-semibold"><i class="fa-solid fa-plus mr-1"></i> Ajouter un colis</button></div><div class="text-xs font-bold text-amber-500 mt-4">Cadeaux en livraison</div><button id="gift-show-received" type="button" class="text-xs underline text-slate-500">Afficher les cadeaux reçus</button><div id="delivery-list" class="space-y-3"></div><div class="flex items-center justify-between mt-5"><h3 class="text-xs font-bold text-amber-500">Autres colis</h3><button type="button" id="personal-show-received" class="text-xs text-slate-500 underline">Afficher les colis reçus</button></div><div id="personal-delivery-list" class="space-y-3 mt-2"></div></div>
                 <div id="tab-content-reservations" class="space-y-4 sm:space-y-6 hidden">
                     <div class="dark:bg-slate-900/80 bg-white/90 border dark:border-slate-800 border-slate-200 p-4 sm:p-6 rounded-3xl shadow-xl transition-colors duration-300">
                         <h2 class="font-christmas text-2xl sm:text-3xl font-bold text-amber-500 dark:text-amber-400 tracking-wide">Ma hotte</h2>
@@ -608,7 +634,7 @@
                         <button type="button" class="resa-status-filter" data-status="wrapped" aria-pressed="true">Emballé</button>
                         <button type="button" id="resa-status-reset" class="text-xs font-semibold text-amber-600 dark:text-amber-400 px-2 py-2 hover:underline">Tous</button>
                     </div>
-                    <div id="my-reservations-container" class="dark:bg-slate-900/80 bg-white/90 border dark:border-slate-800 border-slate-200 rounded-3xl shadow-xl divide-y dark:divide-slate-800 divide-slate-200 overflow-hidden transition-colors duration-300">
+                    <div id="my-reservations-container" class="space-y-3">
                         <!-- Rempli dynamiquement en format liste -->
                     </div>
                     <div id="my-reservations-empty" class="text-center py-16 sm:py-20 hidden">
@@ -845,7 +871,21 @@
     </div>
 
     <!-- ================= JAVASCRIPT APPLICATION ================= -->
-    <script>
+        <div id="personal-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
+      <form id="personal-form" class="w-full max-w-lg rounded-2xl p-5 sm:p-6 dark:bg-slate-900 bg-white dark:text-white text-slate-900 shadow-2xl space-y-3">
+        <h3 id="personal-modal-title" class="font-bold text-xl text-amber-500">Colis personnel</h3>
+        <input type="hidden" id="personal-id">
+        <input type="hidden" id="personal-kind" value="personal">
+        <label class="block text-xs font-semibold">Désignation *<input id="personal-title" required maxlength="160" class="block w-full mt-1 rounded-xl p-3 border dark:bg-slate-800 dark:border-slate-700 bg-slate-50" placeholder="Ex : Commande de vin"></label>
+        <label class="block text-xs font-semibold">Transporteur<input id="personal-carrier" maxlength="100" class="block w-full mt-1 rounded-xl p-3 border dark:bg-slate-800 dark:border-slate-700 bg-slate-50"></label>
+        <label class="block text-xs font-semibold">Date de livraison prévue<input id="personal-date" type="date" class="block w-full mt-1 rounded-xl p-3 border dark:bg-slate-800 dark:border-slate-700 bg-slate-50"></label>
+        <label class="block text-xs font-semibold">Lieu de livraison<input id="personal-place" maxlength="180" class="block w-full mt-1 rounded-xl p-3 border dark:bg-slate-800 dark:border-slate-700 bg-slate-50"></label>
+        <label class="block text-xs font-semibold">Lien de suivi<input id="personal-url" type="url" maxlength="2000" placeholder="https://..." class="block w-full mt-1 rounded-xl p-3 border dark:bg-slate-800 dark:border-slate-700 bg-slate-50"></label>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" id="personal-cancel" class="rounded-xl px-4 py-2 bg-slate-200 dark:bg-slate-700">Annuler</button><button id="personal-save" type="submit" class="rounded-xl px-4 py-2 bg-amber-600 text-white font-semibold">Enregistrer</button></div>
+      </form>
+    </div>
+<div id="gift-tracking-modal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-3"><form id="gift-tracking-form" class="w-full max-w-md rounded-2xl p-5 bg-white dark:bg-slate-900 space-y-3"><h3 class="font-bold text-lg text-amber-500">Suivi du cadeau</h3><input id="gift-tracking-id" type="hidden"><label class="block text-xs">Transporteur<input id="gift-tracking-carrier" maxlength="100" class="block w-full p-3 mt-1 rounded-xl border dark:bg-slate-800"></label><label class="block text-xs">Lien de suivi<input id="gift-tracking-url" type="url" maxlength="2000" placeholder="https://..." class="block w-full p-3 mt-1 rounded-xl border dark:bg-slate-800"></label><div class="flex justify-end gap-2"><button type="button" id="gift-tracking-cancel" class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-700">Annuler</button><button type="submit" class="px-3 py-2 rounded-lg bg-amber-600 text-white">Enregistrer</button></div></form></div>
+<script>
         // Identifiants Supabase fixes demandés
         const SUPABASE_URL = 'https://ozzsinjcwarpniytvqth.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_iRPcoHmlzKlUxSrml8HRAw_Zq0i72B1';
@@ -1246,6 +1286,7 @@
                 navTabDelivery.className = 'px-2 sm:px-4 py-2 rounded-xl font-semibold text-[11px] sm:text-xs uppercase tracking-wider bg-gradient-to-r from-red-600 to-amber-600 text-white shadow';
                 tabContentDelivery.classList.remove('hidden');
                 renderDeliveries();
+                loadPersonalDeliveries();
             } else if (activeTab === 'reservations') {
                 navTabReservations.className = 'px-2 sm:px-4 py-2 rounded-xl font-semibold text-[11px] sm:text-xs uppercase tracking-wider transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-red-600 to-amber-600 text-white shadow';
                 tabContentReservations.classList.remove('hidden');
@@ -1354,6 +1395,7 @@
                 if (!tabContentReservations.classList.contains('hidden')) {
                     renderMyReservations();
                 }
+                renderDeliveries();
 
             } catch (err) {
                 console.error("Erreur de synchronisation:", err);
@@ -1767,13 +1809,174 @@
             };
             el.innerHTML = `<h3 class="text-sm font-bold mb-2">Répartition des achats par membre</h3><p class="text-xs text-slate-500 mb-3"><span class="text-blue-500">● Réservé (prévisionnel)</span> · <span class="text-amber-500">● Acheté (réel, y compris reçu et emballé)</span></p>${[...rows.entries()].sort((a,b)=>(b[1].reserved+b[1].bought)-(a[1].reserved+a[1].bought)).map(([name,v])=>line(name,v)).join('')}`;
         }
+
+        // Colis personnels : independants des listes cadeaux et des budgets.
+        let personalDeliveries = [];
+        let personalShowReceived = false;
+        const personalFields = ['title','carrier','date','place','url'];
+        function personalSafeUrl(v) { try {const u = new URL(String(v || '').trim());return ['https:','http:'].includes(u.protocol) ? u.href : '';}catch{return '';} }
+        function openPersonalDelivery(item = null, kind = 'personal') {
+            document.getElementById('personal-kind').value = kind;
+            document.getElementById('personal-modal-title').textContent = kind === 'gift' ? 'Livraison du cadeau' : 'Colis personnel';
+            const titleInput = document.getElementById('personal-title');
+            titleInput.readOnly = kind === 'gift';
+            titleInput.classList.toggle('opacity-60', kind === 'gift');
+            document.getElementById('personal-id').value = item?.id || '';
+            const map = {title:'title',carrier:'carrier',date:'expected_date',place:'delivery_place',url:'tracking_url'};
+            personalFields.forEach(k => document.getElementById('personal-'+k).value = item?.[map[k]] || '');
+            document.getElementById('personal-modal').classList.remove('hidden');
+        }
+        // Ouvre le même popup que pour les autres colis, alimenté par la réservation
+        function openGiftDeliveryEdit(giftId) {
+            const r = reservationsCache[giftId];
+            const d = reservationDetails().find(x => String(x.gift.id) === String(giftId));
+            if (!r || !d) return;
+            openPersonalDelivery({id: giftId, title: d.gift.title, carrier: r.tracking_carrier,
+                expected_date: r.estimated_delivery ? String(r.estimated_delivery).slice(0,10) : '',
+                delivery_place: r.pickup_location, tracking_url: r.tracking_url}, 'gift');
+        }
+        function closePersonalDelivery() {document.getElementById('personal-modal').classList.add('hidden');}
+        async function loadPersonalDeliveries() {
+            if (!currentUser) return;
+            const {data,error} = await sb.from('personal_deliveries').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+            if (error) {console.warn('Livraisons personnelles:',error.message);document.getElementById('personal-delivery-list').textContent = 'Suivi personnel indisponible. Vérifiez la migration Supabase.';return;}
+            personalDeliveries = data || [];
+            renderPersonalDeliveries();
+        }
+        // Un seul composant visuel pour les deux provenances de colis.
+        function deliveryMenu(content) {
+            return `<details class="gmenu delivery-menu"><summary title="Plus d'actions" aria-label="Plus d'actions"><i class="fa-solid fa-ellipsis"></i></summary><div class="gmenu-pop">${content}</div></details>`;
+        }
+        function renderDeliveryCard(item) {
+            const received = item.received;
+            const status = received ? 'received' : 'bought';
+            const dateInfo = deliveryInfoHtml({status:'bought', estimated_delivery:item.date, pickup_location:item.place}, '', false);
+            const carrier = item.carrier ? `<span class="gdeliv-chip"><i class="fa-solid fa-truck"></i> ${escapeHtml(String(item.carrier))}</span>` : '';
+            const link = personalSafeUrl(item.url);
+            const tracking = link ? `<a class="gdeliv-chip hover:underline" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Suivre le colis</a>` : '';
+            const menu = item.kind === 'gift'
+                ? `<button type="button" class="delivery-edit-gift" data-gift-id="${escapeHtml(item.id)}"><i class="fa-solid fa-pen"></i> Modifier la livraison et le suivi</button>
+                   ${received ? `<button type="button" class="delivery-rollback" data-gift-id="${escapeHtml(item.id)}"><i class="fa-solid fa-rotate-left"></i> Repasser en acheté</button>` : ''}`
+                : `<button type="button" data-id="${escapeHtml(item.id)}" data-action="edit"><i class="fa-solid fa-pen"></i> Modifier la livraison et le suivi</button>
+                   ${received ? `<button type="button" data-id="${escapeHtml(item.id)}" data-action="rollback"><i class="fa-solid fa-rotate-left"></i> Repasser en acheté</button>` : ''}
+                   <button type="button" class="is-danger" data-id="${escapeHtml(item.id)}" data-action="delete"><i class="fa-solid fa-trash"></i> Supprimer</button>`;
+            const receiveButton = !received ? (item.kind === 'gift'
+                ? `<button type="button" class="delivery-mark-received delivery-primary" data-gift-id="${escapeHtml(item.id)}"><i class="fa-solid fa-check"></i> Marquer comme reçu</button>`
+                : `<button type="button" class="delivery-primary" data-id="${escapeHtml(item.id)}" data-action="receive"><i class="fa-solid fa-check"></i> Marquer comme reçu</button>`) : '';
+            return `<article class="delivery-unified-card gcard gcard--${status} dark:bg-slate-900/80 bg-white/90">
+                <div class="gcard-head"><div class="min-w-0"><h4 class="gcard-title dark:text-white text-slate-900">${escapeHtml(item.title)}</h4>${item.subtitle ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(item.subtitle)}</p>` : ''}</div>
+                ${giftStatusBadge(received ? 'received' : 'bought')}</div>
+                <div class="delivery-unified-meta">${dateInfo}${carrier || tracking ? `<div class="gdeliv">${carrier}${tracking}</div>` : ''}</div>
+                <div class="gcard-foot delivery-unified-actions">${receiveButton}<div class="gcard-tools">${deliveryMenu(menu)}</div></div>
+            </article>`;
+        }
+        function setupDeliveryMenus(container) {
+            container.querySelectorAll('details.delivery-menu').forEach(d => {
+                d.addEventListener('toggle', () => {
+                    const card = d.closest('.delivery-unified-card');
+                    if (card) card.classList.toggle('delivery-menu-open', d.open);
+                    if (d.open) {
+                        d.classList.remove('gmenu-up');
+                        const pop = d.querySelector('.gmenu-pop');
+                        if (pop) {
+                            const r = pop.getBoundingClientRect();
+                            if (r.bottom > window.innerHeight - 8 && d.getBoundingClientRect().top > r.height + 16) d.classList.add('gmenu-up');
+                        }
+                    }
+                });
+            });
+        }
+        function renderPersonalDeliveries() {
+            const el = document.getElementById('personal-delivery-list');
+            const items = personalDeliveries.filter(x => personalShowReceived || x.status !== 'received');
+            el.innerHTML = items.length ? items.map(x => renderDeliveryCard({kind:'personal',id:String(x.id),title:x.title,received:x.status==='received',date:x.expected_date,place:x.delivery_place,carrier:x.carrier,url:x.tracking_url})).join('') : '<p class="text-xs text-slate-500 p-3">Aucun autre colis en attente.</p>';
+            setupDeliveryMenus(el);
+            const count = personalDeliveries.filter(x => x.status !== 'received').length + reservationDetails().filter(x => x.res.status === 'bought').length;
+            const label = document.querySelector('#nav-tab-delivery .truncate');
+            if (label) label.textContent = `Livraisons${count ? ' ('+count+')' : ''}`;
+        }
+        document.getElementById('personal-add').addEventListener('click',()=>openPersonalDelivery(null,'personal'));
+        document.getElementById('personal-cancel').addEventListener('click',closePersonalDelivery);
+        document.getElementById('personal-modal').addEventListener('click',e=>{if(e.target.id==='personal-modal')closePersonalDelivery();});
+        document.getElementById('personal-show-received').addEventListener('click',e=>{personalShowReceived=!personalShowReceived;e.currentTarget.textContent=personalShowReceived?'Masquer les colis reçus':'Afficher les colis reçus';renderPersonalDeliveries();});
+        document.getElementById('personal-form').addEventListener('submit',async e=>{
+            e.preventDefault();const id=document.getElementById('personal-id').value;
+            const title=document.getElementById('personal-title').value.trim();
+            const raw=document.getElementById('personal-url').value.trim();const url=raw?personalSafeUrl(raw):'';
+            if(!title || (raw&&!url)){showAlert('Saisie invalide','Indiquez une désignation et un lien de suivi http(s) valide.');return;}
+            const payload={title,carrier:document.getElementById('personal-carrier').value.trim()||null,expected_date:document.getElementById('personal-date').value||null,delivery_place:document.getElementById('personal-place').value.trim()||null,tracking_url:url||null};
+            const btn=document.getElementById('personal-save');btn.disabled=true;
+            if(document.getElementById('personal-kind').value==='gift'){
+                try{
+                    const r=reservationsCache[id];if(!r)throw new Error('Réservation introuvable. Actualisez la page.');
+                    const upd={estimated_delivery:payload.expected_date,pickup_location:payload.delivery_place,tracking_carrier:payload.carrier,tracking_url:payload.tracking_url};
+                    const {data,error}=await sb.from('reservations').update(upd).eq('id',r.id).select('id').maybeSingle();
+                    if(error||!data)throw error||new Error('Mise à jour non confirmée par Supabase');
+                    Object.assign(r,upd);closePersonalDelivery();renderDeliveries();showStatusToast('Livraison enregistrée');
+                }catch(err){showAlert('Enregistrement impossible',err.message||'Vérifiez Supabase.');}finally{btn.disabled=false;}
+                return;
+            }
+            try {
+                const query=id?sb.from('personal_deliveries').update(payload).eq('id',id).eq('user_id',currentUser.id):sb.from('personal_deliveries').insert({...payload,user_id:currentUser.id,status:'pending'});
+                const {data,error}=await query.select('id').single();if(error||!data)throw error||new Error('Enregistrement non confirmé');
+                closePersonalDelivery();await loadPersonalDeliveries();showStatusToast('Colis enregistré');
+            }catch(err){showAlert('Enregistrement impossible',err.message||'Vérifiez Supabase.');}finally{btn.disabled=false;}
+        });
+        document.getElementById('personal-delivery-list').addEventListener('click',async e=>{
+            const btn=e.target.closest('button[data-action]');if(!btn||btn.disabled)return;
+            const item=personalDeliveries.find(x=>String(x.id)===btn.dataset.id);if(!item)return;
+            const dm=btn.closest('details');if(dm)dm.removeAttribute('open');
+            if(btn.dataset.action==='edit'){openPersonalDelivery(item,'personal');return;}
+            if(btn.dataset.action==='delete'&&!confirm('Supprimer ce colis du suivi ?'))return;
+            btn.disabled=true;
+            try {
+                const query=btn.dataset.action==='delete'?sb.from('personal_deliveries').delete():sb.from('personal_deliveries').update({status:btn.dataset.action==='rollback'?'pending':'received',received_at:btn.dataset.action==='rollback'?null:new Date().toISOString()});
+                const {data,error}=await query.eq('id',item.id).eq('user_id',currentUser.id).select('id').single();
+                if(error||!data)throw error||new Error('Modification non confirmée');
+                await loadPersonalDeliveries();showStatusToast(btn.dataset.action==='delete'?'Colis supprimé':btn.dataset.action==='rollback'?'Colis repassé en acheté':'Colis reçu');
+            }catch(err){showAlert('Modification impossible',err.message||'Vérifiez Supabase.');}finally{btn.disabled=false;}
+        });
+
+        let giftShowReceived=false;
+        document.getElementById('gift-show-received').addEventListener('click',e=>{giftShowReceived=!giftShowReceived;e.currentTarget.textContent=giftShowReceived?'Masquer les cadeaux reçus':'Afficher les cadeaux reçus';renderDeliveries();});
         function renderDeliveries() {
             const el = document.getElementById('delivery-list');
             if (!el) return;
-            const gifts = reservationDetails().filter(x => x.res.status === 'bought');
-            el.innerHTML = gifts.length ? gifts.map(x => `<div class="dark:bg-slate-900/80 bg-white/90 border-l-4 border-blue-500 rounded-xl p-4 shadow-sm"><div class="flex justify-between gap-3"><div class="min-w-0"><p class="font-semibold">${escapeHtml(x.gift.title)}</p><p class="text-xs text-slate-500">Pour ${escapeHtml(x.owner)}</p></div><span class="text-xs text-blue-500 font-semibold">Acheté</span></div>${deliveryInfoHtml(x.res,x.gift.id,true)}<div class="mt-3 flex justify-end"><button type="button" class="delivery-mark-received px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold" data-gift-id="${escapeHtml(String(x.gift.id))}"><i class="fa-solid fa-check mr-1"></i> Marquer comme reçu</button></div></div>`).join('') : '<p class="text-sm text-slate-500 p-5">Aucun cadeau en cours de livraison.</p>';
+            const gifts = reservationDetails().filter(x => x.res.status === 'bought' || (giftShowReceived && x.res.status === 'received'));
+            el.innerHTML = gifts.length ? gifts.map(x => renderDeliveryCard({kind:'gift',id:String(x.gift.id),title:x.gift.title,subtitle:'Pour '+x.owner,received:x.res.status==='received',date:x.res.estimated_delivery,place:x.res.pickup_location,carrier:x.res.tracking_carrier,url:x.res.tracking_url})).join('') : '<p class="text-sm text-slate-500 p-5">Aucun cadeau en cours de livraison.</p>';
+            setupDeliveryMenus(el);
+            renderDeliveryCounter();
         }
+        function renderDeliveryCounter() {
+            const label = document.querySelector('#nav-tab-delivery .truncate');
+            if (label) {
+                const count = personalDeliveries.filter(x => x.status !== 'received').length + reservationDetails().filter(x => x.res.status === 'bought').length;
+                label.textContent = `Livraisons${count ? ' (' + count + ')' : ''}`;
+            }
+        }
+        function openGiftTracking(id) {
+            const r=reservationsCache[id]; if(!r)return;
+            document.getElementById('gift-tracking-id').value=id;
+            document.getElementById('gift-tracking-carrier').value=r.tracking_carrier||'';
+            document.getElementById('gift-tracking-url').value=r.tracking_url||'';
+            document.getElementById('gift-tracking-modal').classList.remove('hidden');
+        }
+        document.getElementById('gift-tracking-cancel').addEventListener('click',()=>document.getElementById('gift-tracking-modal').classList.add('hidden'));
+        document.getElementById('gift-tracking-form').addEventListener('submit',async e=>{
+            e.preventDefault();const id=document.getElementById('gift-tracking-id').value,r=reservationsCache[id];if(!r)return;
+            const carrier=document.getElementById('gift-tracking-carrier').value.trim()||null;
+            const raw=document.getElementById('gift-tracking-url').value.trim();const url=raw?personalSafeUrl(raw):null;
+            if(raw&&!url){showAlert('Lien invalide','Le lien doit commencer par http:// ou https://');return;}
+            const btn=e.submitter;if(btn)btn.disabled=true;
+            try{const {data,error}=await sb.from('reservations').update({tracking_carrier:carrier,tracking_url:url}).eq('id',r.id).select('id').maybeSingle();if(error||!data)throw error||new Error('Mise à jour non confirmée');Object.assign(r,{tracking_carrier:carrier,tracking_url:url});document.getElementById('gift-tracking-modal').classList.add('hidden');renderDeliveries();showStatusToast('Suivi enregistré');}
+            catch(err){showAlert('Erreur',err.message||'Enregistrement impossible');}finally{if(btn)btn.disabled=false;}
+        });
         document.getElementById('delivery-list').addEventListener('click', e => {
+            const editGift=e.target.closest('.delivery-edit-gift');if(editGift){const d=editGift.closest('details');if(d)d.removeAttribute('open');openGiftDeliveryEdit(editGift.dataset.giftId);return;}
+            const rollback=e.target.closest('.delivery-rollback');
+            if(rollback){updateReservationStatus(rollback.dataset.giftId,'bought');return;}
+            const edit=e.target.closest('.delivery-edit-info');
+            if(edit){openDeliveryModal(edit.dataset.giftId,'edit');return;}
             const btn = e.target.closest('.delivery-mark-received');
             if (!btn || btn.disabled) return;
             btn.disabled = true;
@@ -2479,6 +2682,96 @@
             });
         }
 
+
+        // ================= COMPOSANTS PARTAGÉS (une information = un affichage) =================
+        const GIFT_BADGE_BASE = 'gcard-badge px-3 py-1 rounded-full text-xs font-semibold border';
+        function giftStatusBadge(status) {
+            const b = {
+                available: ['bg-emerald-500/20 text-emerald-300 border-emerald-500/30', 'fa-circle-check', 'Disponible'],
+                reserved:  ['bg-amber-500/20 text-amber-300 border-amber-500/30', 'fa-clock', 'Réservé'],
+                bought:    ['bg-blue-500/20 text-blue-300 border-blue-500/30', 'fa-bag-shopping', 'Acheté'],
+                received:  ['bg-cyan-500/20 text-cyan-300 border-cyan-500/30', 'fa-box', 'Reçu'],
+                wrapped:   ['bg-purple-500/20 text-purple-300 border-purple-500/30', 'fa-box-open', 'Emballé']
+            }[status] || ['bg-emerald-500/20 text-emerald-300 border-emerald-500/30', 'fa-circle-check', 'Disponible'];
+            return `<span class="${GIFT_BADGE_BASE} ${b[0]}"><i class="fa-solid ${b[1]}"></i> ${b[2]}</span>`;
+        }
+        function giftPriorityBadge(priority) {
+            const labels = { 1: '🔥 Haute', 2: '⭐ Moyenne', 3: '🌱 Basse' };
+            const colors = { 1: 'bg-red-500/20 text-red-300 border-red-500/30', 2: 'bg-amber-500/20 text-amber-300 border-amber-500/30', 3: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' };
+            return labels[priority] ? `<span class="text-xs px-2.5 py-0.5 rounded-full font-semibold border ${colors[priority]}">${labels[priority]}</span>` : '';
+        }
+        function giftPotHtml(gift, res) {
+            if (!res) return '';
+            const participants = res.reservation_participants || [];
+            const nameOf = p => p.user_id === currentUser.id ? 'Vous' : (profilesCache[p.user_id] ? profilesCache[p.user_id].display_name : 'Membre');
+            const total = participants.reduce((acc, p) => acc + parseFloat(p.share || 0), 0);
+            const price = gift.price ? parseFloat(gift.price) : 0;
+            const percent = price > 0 ? Math.min(100, Math.round((total / price) * 100)) : 100;
+            const names = participants.map(p => escapeHtml(nameOf(p)));
+            const detail = participants.map(p => `${nameOf(p)} : ${formatEuro(p.share || 0)}`).join(' · ');
+            if (participants.length > 1 || (price > 0 && total < price - 0.005)) {
+                return `
+                    <div class="gcard-pot dark:text-slate-300 text-slate-700" title="${escapeHtml(detail)}">
+                        <span><i class="fa-solid fa-piggy-bank text-amber-500"></i> ${formatEuro(total)}${price > 0 ? ' / ' + formatEuro(price) : ''}</span>
+                        <div class="gcard-pot-bar"><div class="gcard-pot-fill" style="width:${percent}%"></div></div>
+                        <span class="text-amber-500 dark:text-amber-400">${percent}%</span>
+                    </div>
+                    <p class="gcard-who dark:text-slate-400 text-slate-600"><i class="fa-solid fa-users"></i> ${names.join(', ')}</p>`;
+            }
+            return `<p class="gcard-who dark:text-slate-400 text-slate-600"><i class="fa-solid fa-user-check"></i> Pris en charge par ${names.join(', ') || 'un membre'}</p>`;
+        }
+        // Actions d'un participant : identiques dans Famille et Ma hotte
+        function giftParticipantActions(gid, status) {
+            let primaryHtml = '';
+            const menu = [];
+            if (status === 'reserved') {
+                primaryHtml = `<button type="button" class="btn-advance-status gbtn px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl shadow transition" data-gift-id="${gid}" data-status="bought"><i class="fa-solid fa-bag-shopping mr-1"></i> J'ai acheté</button>`;
+                menu.push(`<button type="button" class="btn-join-res" data-gift-id="${gid}"><i class="fa-solid fa-sliders"></i> Modifier ma part</button>`);
+            } else if (status === 'bought') {
+                primaryHtml = `<button type="button" class="btn-advance-status gbtn px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold rounded-xl shadow transition" data-gift-id="${gid}" data-status="received"><i class="fa-solid fa-box mr-1"></i> Marquer reçu</button>`;
+                menu.push(`<button type="button" class="btn-edit-delivery" data-gift-id="${gid}"><i class="fa-solid fa-pen"></i> Modifier prix et livraison</button>`);
+                menu.push(`<button type="button" class="btn-advance-status" data-gift-id="${gid}" data-status="reserved"><i class="fa-solid fa-rotate-left"></i> Repasser en « Réservé »</button>`);
+            } else if (status === 'received') {
+                primaryHtml = `<button type="button" class="btn-advance-status gbtn px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold rounded-xl shadow transition" data-gift-id="${gid}" data-status="wrapped"><i class="fa-solid fa-box-open mr-1"></i> Marquer emballé</button>`;
+                menu.push(`<button type="button" class="btn-advance-status" data-gift-id="${gid}" data-status="bought"><i class="fa-solid fa-rotate-left"></i> Repasser en « Acheté »</button>`);
+            } else if (status === 'wrapped') {
+                primaryHtml = `<span class="text-xs font-semibold text-purple-400">Prêt à offrir 🎁</span>`;
+                menu.push(`<button type="button" class="btn-advance-status" data-gift-id="${gid}" data-status="received"><i class="fa-solid fa-rotate-left"></i> Repasser en « Reçu »</button>`);
+            }
+            menu.push(`<button type="button" class="btn-withdraw-part is-danger" data-gift-id="${gid}"><i class="fa-solid fa-person-walking-arrow-right"></i> Me retirer</button>`);
+            return { primaryHtml, menu };
+        }
+        function giftMenuHtml(menu) {
+            return menu.length ? `
+                <details class="gmenu">
+                    <summary title="Plus d'actions" aria-label="Plus d'actions"><i class="fa-solid fa-ellipsis"></i></summary>
+                    <div class="gmenu-pop">${menu.join('')}</div>
+                </details>` : '';
+        }
+        // Comportement commun des menus « ⋯ » d'une liste de cartes
+        function bindGiftMenus(container) {
+            container.querySelectorAll('.gmenu-pop button').forEach(b => {
+                b.addEventListener('click', () => { const d = b.closest('details'); if (d) d.removeAttribute('open'); });
+            });
+            container.querySelectorAll('details.gmenu').forEach(d => {
+                d.addEventListener('toggle', () => {
+                    const card = d.closest('.gcard');
+                    if (card) card.classList.toggle('gcard-open', d.open);
+                    if (d.open) {
+                        d.classList.remove('gmenu-up');
+                        const pop = d.querySelector('.gmenu-pop');
+                        const r = pop.getBoundingClientRect();
+                        if (r.bottom > window.innerHeight - 8 && d.getBoundingClientRect().top > r.height + 16) d.classList.add('gmenu-up');
+                    }
+                });
+            });
+        }
+        function handleAdvanceStatus(giftId, newStatus) {
+            const r = reservationsCache[giftId];
+            if (newStatus === 'bought' && r && r.status === 'reserved') openDeliveryModal(giftId, 'bought');
+            else updateReservationStatus(giftId, newStatus);
+        }
+
         // Rendu en liste verticale empilée pour les listes de la famille
         function renderFamilySelectedView() {
             const viewContainer = document.getElementById('family-selected-view');
@@ -2569,48 +2862,13 @@
                 const isParticipant = participants.some(p => p.user_id === currentUser.id);
                 const status = res ? res.status : 'available';
 
-                // --- Badge de statut ---
-                const badges = {
-                    available: `<span class="${badgeBase} bg-emerald-500/20 text-emerald-300 border-emerald-500/30"><i class="fa-solid fa-circle-check"></i> Disponible</span>`,
-                    reserved:  `<span class="${badgeBase} bg-amber-500/20 text-amber-300 border-amber-500/30"><i class="fa-solid fa-clock"></i> Réservé</span>`,
-                    bought:    `<span class="${badgeBase} bg-blue-500/20 text-blue-300 border-blue-500/30"><i class="fa-solid fa-bag-shopping"></i> Acheté</span>`,
-                    received:  `<span class="${badgeBase} bg-cyan-500/20 text-cyan-300 border-cyan-500/30"><i class="fa-solid fa-box"></i> Reçu</span>`,
-                    wrapped:   `<span class="${badgeBase} bg-purple-500/20 text-purple-300 border-purple-500/30"><i class="fa-solid fa-box-open"></i> Emballé</span>`
-                };
-                const statusBadge = badges[status] || badges.available;
+                const statusBadge = giftStatusBadge(status);
 
                 // --- Infos secondaires ---
                 const suggester = (gift.suggested_by && profilesCache[gift.suggested_by])
                     ? `<span class="text-xs text-amber-500 dark:text-amber-400 font-medium"><i class="fa-solid fa-lightbulb"></i> Idée de ${escapeHtml(profilesCache[gift.suggested_by].display_name)}</span>` : '';
 
-                // --- Cagnotte / réservation ---
-                let potHtml = '';
-                if (res) {
-                    const total = participants.reduce((acc, p) => acc + parseFloat(p.share || 0), 0);
-                    const price = gift.price ? parseFloat(gift.price) : 0;
-                    const percent = price > 0 ? Math.min(100, Math.round((total / price) * 100)) : 100;
-                    const names = participants.map(p => {
-                        const n = p.user_id === currentUser.id ? 'Vous' : (profilesCache[p.user_id] ? profilesCache[p.user_id].display_name : 'Membre');
-                        return escapeHtml(n);
-                    });
-                    const detail = participants.map(p => {
-                        const n = p.user_id === currentUser.id ? 'Vous' : (profilesCache[p.user_id] ? profilesCache[p.user_id].display_name : 'Membre');
-                        return `${n} : ${formatEuro(p.share || 0)}`;
-                    }).join(' · ');
-                    const isRealPot = participants.length > 1 || (price > 0 && total < price - 0.005);
-
-                    if (isRealPot) {
-                        potHtml = `
-                            <div class="gcard-pot dark:text-slate-300 text-slate-700" title="${escapeHtml(detail)}">
-                                <span><i class="fa-solid fa-piggy-bank text-amber-500"></i> ${formatEuro(total)}${price > 0 ? ' / ' + formatEuro(price) : ''}</span>
-                                <div class="gcard-pot-bar"><div class="gcard-pot-fill" style="width:${percent}%"></div></div>
-                                <span class="text-amber-500 dark:text-amber-400">${percent}%</span>
-                            </div>
-                            <p class="gcard-who dark:text-slate-400 text-slate-600"><i class="fa-solid fa-users"></i> ${names.join(', ')}</p>`;
-                    } else {
-                        potHtml = `<p class="gcard-who dark:text-slate-400 text-slate-600"><i class="fa-solid fa-user-check"></i> Pris en charge par ${names.join(', ') || 'un membre'}</p>`;
-                    }
-                }
+                const potHtml = giftPotHtml(gift, res);
 
                 // --- Actions : 1 bouton principal + menu « ⋯ » ---
                 let primaryHtml = '';
@@ -2623,20 +2881,9 @@
                 } else if (!isParticipant) {
                     primaryHtml = `<button type="button" class="btn-join-res ${btnPrimary}" data-gift-id="${gid}"><i class="fa-solid fa-handshake mr-1"></i> Participer</button>`;
                 } else {
-                    if (status === 'reserved') {
-                        primaryHtml = `<button type="button" class="btn-advance-status gbtn px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl shadow transition" data-gift-id="${gid}" data-status="bought"><i class="fa-solid fa-bag-shopping mr-1"></i> J'ai acheté</button>`;
-                        menu.push(`<button type="button" class="btn-join-res" data-gift-id="${gid}"><i class="fa-solid fa-sliders"></i> Modifier ma part</button>`);
-                    } else if (status === 'bought') {
-                        primaryHtml = `<button type="button" class="btn-advance-status gbtn px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold rounded-xl shadow transition" data-gift-id="${gid}" data-status="received"><i class="fa-solid fa-box mr-1"></i> Marquer reçu</button>`;
-                        menu.push(`<button type="button" class="btn-advance-status" data-gift-id="${gid}" data-status="reserved"><i class="fa-solid fa-rotate-left"></i> Repasser en « Réservé »</button>`);
-                    } else if (status === 'received') {
-                        primaryHtml = `<button type="button" class="btn-advance-status gbtn px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold rounded-xl shadow transition" data-gift-id="${gid}" data-status="wrapped"><i class="fa-solid fa-box-open mr-1"></i> Marquer emballé</button>`;
-                        menu.push(`<button type="button" class="btn-advance-status" data-gift-id="${gid}" data-status="bought"><i class="fa-solid fa-rotate-left"></i> Repasser en « Acheté »</button>`);
-                    } else if (status === 'wrapped') {
-                        primaryHtml = `<span class="text-xs font-semibold text-purple-400">Prêt à offrir 🎁</span>`;
-                        menu.push(`<button type="button" class="btn-advance-status" data-gift-id="${gid}" data-status="received"><i class="fa-solid fa-rotate-left"></i> Repasser en « Reçu »</button>`);
-                    }
-                    menu.push(`<button type="button" class="btn-withdraw-part is-danger" data-gift-id="${gid}"><i class="fa-solid fa-person-walking-arrow-right"></i> Me retirer</button>`);
+                    const acts = giftParticipantActions(gid, status);
+                    primaryHtml = acts.primaryHtml;
+                    menu.push(...acts.menu);
                 }
                 if (gift.suggested_by && gift.suggested_by === currentUser.id) {
                     menu.push(`<button type="button" class="btn-edit-suggestion" data-gift-id="${gid}"><i class="fa-solid fa-pen"></i> Modifier ma suggestion</button>`);
@@ -2645,11 +2892,7 @@
                     if (menu.length) menu.push('<hr>');
                     menu.push(`<button type="button" class="btn-delete-kid-gift is-danger" data-id="${gid}"><i class="fa-solid fa-trash"></i> Supprimer le cadeau</button>`);
                 }
-                const menuHtml = menu.length ? `
-                    <details class="gmenu">
-                        <summary title="Plus d'actions" aria-label="Plus d'actions"><i class="fa-solid fa-ellipsis"></i></summary>
-                        <div class="gmenu-pop">${menu.join('')}</div>
-                    </details>` : '';
+                const menuHtml = giftMenuHtml(menu);
 
                 // --- Commentaires ---
                 const showComments = canSeeComments(gift);
@@ -2664,14 +2907,14 @@
                 row.className = `gcard gcard--${status} gcard--compact dark:bg-slate-900/80 bg-white/90`;
                 // Les informations de prise en charge et de livraison sont regroupees avec le statut.
                 const deliveryHtml = (status === 'bought' && showComments)
-                    ? deliveryInfoHtml(res, gid, isParticipant) : '';
+                    ? deliveryInfoHtml(res, gid, false) : '';
                 row.innerHTML = `
                     <div class="gcard-layout">
                         <div class="gcard-content">
                             <h4 class="gcard-title dark:text-white text-slate-900" title="${escapeHtml(gift.title)}">${escapeHtml(gift.title)}</h4>
                             <div class="gcard-meta">
                                 ${gift.price ? formatPriceHTML(gift.price) : ''}
-                                ${priorityLabels[gift.priority] ? `<span class="text-xs px-2.5 py-0.5 rounded-full font-semibold border ${priorityColors[gift.priority] || ''}">${priorityLabels[gift.priority]}</span>` : ''}
+                                ${giftPriorityBadge(gift.priority)}
                                 ${suggester}
                             </div>
                             ${gift.description ? `<p class="gcard-desc dark:text-slate-400 text-slate-600">${escapeHtml(gift.description)}</p>` : ''}
@@ -2875,40 +3118,38 @@
                     container.appendChild(heading);
                 }
 
-                const statusNames = { 'reserved': '🟠 Réservé', 'bought': '🔵 Acheté', 'received': '📦 Reçu', 'wrapped': '🎁 Emballé' };
-                const myPart = res.reservation_participants.find(p => p.user_id === currentUser.id);
-                const myShareHTML = myPart ? formatPriceHTML(getMyReservationAmount(res, myPart, gift)) : formatPriceHTML(0);
+                const myPart = (res.reservation_participants || []).find(p => p.user_id === currentUser.id);
                 const isPurchased = res.status === 'bought' || res.status === 'received' || res.status === 'wrapped';
-                const actualPriceHtml = isPurchased ? `<span class="dark:text-slate-300 text-slate-600 text-xs">Payé : <strong>${formatEuro(res.purchase_price == null ? gift.price : res.purchase_price)}</strong></span>` : '';
+                const myAmount = myPart ? getMyReservationAmount(res, myPart, gift) : 0;
+                const paid = res.purchase_price == null ? gift.price : res.purchase_price;
+                const gid = gift.id;
+                const acts = giftParticipantActions(gid, res.status);
+                const menu = [`<button type="button" class="btn-goto-target"><i class="fa-solid fa-arrow-right"></i> Voir la liste</button>`, ...acts.menu];
 
                 const row = document.createElement('div');
-                row.className = `gift-row gift-row--resa resa-row-${res.status} gcard gcard--${res.status} dark:bg-slate-900/80 bg-white/90`;
+                row.className = `gcard gcard--${res.status} gcard--compact dark:bg-slate-900/80 bg-white/90`;
                 row.innerHTML = `
-                    <div class="gift-main">
-                        <h4 class="gift-title dark:text-white text-slate-900" title="${escapeHtml(gift.title)}">${escapeHtml(gift.title)}</h4>
-                        <div class="gift-meta">
-                            <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold border ${resaColors[res.status] || resaColors.reserved}">${statusNames[res.status] || res.status}</span>
-                            <span class="text-xs dark:text-slate-400 text-slate-600">Pour : <strong class="text-amber-500 dark:text-amber-400">${escapeHtml(ownerName)}</strong></span>
-                                                          ${gift.price != null ? `<span class="dark:text-slate-300 text-slate-600 text-xs">Estimé : ${formatPriceHTML(gift.price)}</span>` : ''}
-                              ${actualPriceHtml}
+                    <div class="gcard-layout">
+                        <div class="gcard-content">
+                            <h4 class="gcard-title dark:text-white text-slate-900" title="${escapeHtml(gift.title)}">${escapeHtml(gift.title)}</h4>
+                            <div class="gcard-meta">
+                                ${gift.price ? formatPriceHTML(gift.price) : ''}
+                                ${giftPriorityBadge(gift.priority)}
+                            </div>
+                            ${gift.description ? `<p class="gcard-desc dark:text-slate-400 text-slate-600">${escapeHtml(gift.description)}</p>` : ''}
+                            ${gift.link ? `<a href="${escapeHtml(gift.link)}" target="_blank" rel="noopener noreferrer" class="gcard-link text-amber-500 dark:text-amber-400 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square"></i> Voir le produit</a>` : ''}
                         </div>
-                        <div class="text-xs dark:text-slate-300 text-slate-700 flex items-center gap-1.5">
-                                                          <span>${isPurchased ? 'Votre dépense réelle :' : 'Votre participation prévue :'}</span> ${myShareHTML}
+                        <div class="gcard-followup">
+                            ${giftStatusBadge(res.status)}
+                            ${giftPotHtml(gift, res)}
+                            <p class="gcard-who dark:text-slate-400 text-slate-600"><i class="fa-solid fa-wallet"></i> ${isPurchased ? 'Ma dépense' : 'Ma part prévue'} : <strong>${formatEuro(myAmount)}</strong></p>
+                            ${isPurchased && paid != null ? `<p class="gcard-who dark:text-slate-400 text-slate-600"><i class="fa-solid fa-receipt"></i> Prix payé : <strong>${formatEuro(paid)}</strong></p>` : ''}
+                            ${res.status === 'bought' ? deliveryInfoHtml(res, gid, false) : ''}
                         </div>
-                        ${res.status === 'bought' ? deliveryInfoHtml(res, gift.id, true) : ''}
                     </div>
-
-                    <div class="gift-side">
-                        <div class="gift-status">
-                            <button type="button" class="btn-goto-target text-xs text-amber-500 dark:text-amber-400 hover:underline font-semibold flex items-center gap-1.5 whitespace-nowrap" data-target-id="${targetIdForNav ? targetIdForNav.id : ''}">
-                                <i class="fa-solid fa-arrow-right"></i> Voir liste
-                            </button>
-                        </div>
-                        <div class="gift-icons">
-                            <button type="button" class="btn-leave-res-direct px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-semibold rounded-xl transition border border-red-500/30 whitespace-nowrap" data-gift-id="${gift.id}">
-                                Libérer / Annuler
-                            </button>
-                        </div>
+                    <div class="gcard-foot">
+                        ${acts.primaryHtml}
+                        <div class="gcard-tools">${giftMenuHtml(menu)}</div>
                     </div>
                 `;
 
@@ -2920,15 +3161,13 @@
                         renderFamilySelectedView();
                     }
                 });
-
-                row.querySelectorAll('.btn-edit-delivery').forEach(b => b.addEventListener('click', () => openDeliveryModal(b.dataset.giftId, 'edit')));
-
-                row.querySelector('.btn-leave-res-direct').addEventListener('click', () => {
-                    leaveReservation(gift.id);
-                });
-
+                row.querySelectorAll('.btn-advance-status').forEach(btn => btn.addEventListener('click', () => handleAdvanceStatus(btn.dataset.giftId, btn.dataset.status)));
+                row.querySelectorAll('.btn-edit-delivery').forEach(btn => btn.addEventListener('click', () => openDeliveryModal(btn.dataset.giftId, 'edit')));
+                row.querySelectorAll('.btn-join-res').forEach(btn => btn.addEventListener('click', () => openParticipationModal(btn.dataset.giftId)));
+                row.querySelectorAll('.btn-withdraw-part').forEach(btn => btn.addEventListener('click', () => leaveReservation(btn.dataset.giftId)));
                 container.appendChild(row);
             });
+            bindGiftMenus(container);
         }
 
 
@@ -3394,6 +3633,7 @@
 
                 if (error) throw error;
                 await refreshAllData();
+                renderDeliveries();
                 showStatusToast(newStatus);
             } catch (err) {
                 showAlert("Erreur", "Impossible de mettre à jour le statut.");
