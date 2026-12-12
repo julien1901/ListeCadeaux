@@ -534,6 +534,10 @@
         .option-card small { display: block; font-size: .68rem; color: #64748b; }
         .dark .option-card small { color: #94a3b8; }
         .option-card input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+        .option-card.is-tall { align-items: flex-start; }
+        .option-card.is-tall small { margin-top: .15rem; line-height: 1.35; }
+        .option-card.is-disabled { opacity: .45; cursor: not-allowed; }
+        .option-card.is-disabled:hover { border-color: rgba(148,163,184,.4); }
         #modal-meal > div, #modal-dish > div, #modal-dish-help > div { max-height: 90vh; overflow-y: auto; }
         @media (prefers-reduced-motion: reduce) {
             .gcard--arrived, .gcard--pinned .gcard-badge, .nav-tab.nav-pulse, .action-toast.is-entering { animation: none !important; }
@@ -822,7 +826,7 @@
                 <div id="tab-content-menu" class="space-y-4 sm:space-y-6 hidden">
                     <div class="dark:bg-slate-900/80 bg-white/90 border dark:border-slate-800 border-slate-200 p-4 sm:p-6 rounded-3xl shadow-xl transition-colors duration-300">
                         <h2 class="font-christmas text-2xl sm:text-3xl font-bold text-amber-500 dark:text-amber-400 tracking-wide">Menu de Noël</h2>
-                        <p class="text-xs dark:text-slate-400 text-slate-600 mt-1">Chacun propose ses plats et indique ses priorités. L'organisateur arrête ensuite le menu, puis chacun choisit ce qu'il achète ou cuisine.</p>
+                        <p class="text-xs dark:text-slate-400 text-slate-600 mt-1">Organisez les repas de la famille : avec des votes pour choisir le menu ensemble, ou en mode simple où chacun indique directement ce qu'il apporte.</p>
                     </div>
                     <!-- Choix de la famille (si vous faites partie de plusieurs familles) -->
                     <div id="menu-family-chips" class="hidden flex overflow-x-auto pb-2 sm:flex-wrap gap-2.5 sm:gap-3" aria-label="Choisir la famille"></div>
@@ -1062,6 +1066,14 @@
                     <label for="meal-title" class="block text-xs font-semibold uppercase tracking-wider dark:text-slate-400 text-slate-600 mb-1">Nom du repas *</label>
                     <input type="text" id="meal-title" required maxlength="80" class="w-full dark:bg-slate-800 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 focus:outline-none focus:border-amber-500" placeholder="Ex : Réveillon de Noël">
                 </div>
+                <div>
+                    <span class="block text-xs font-semibold uppercase tracking-wider dark:text-slate-400 text-slate-600 mb-1.5">Organisation *</span>
+                    <div id="meal-mode-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Façon d'organiser le repas">
+                        <label class="option-card is-tall relative" data-meal-mode="vote"><input type="radio" name="meal-mode" value="vote"><span class="option-emoji" aria-hidden="true">🗳️</span><span class="min-w-0"><strong class="dark:text-white text-slate-900">Avec votes</strong><small>Chacun propose et donne ses priorités, l'organisateur arrête le menu, puis chacun choisit ce qu'il apporte.</small></span></label>
+                        <label class="option-card is-tall relative" data-meal-mode="simple"><input type="radio" name="meal-mode" value="simple"><span class="option-emoji" aria-hidden="true">📝</span><span class="min-w-0"><strong class="dark:text-white text-slate-900">Simple, sans vote</strong><small>On liste directement ce qui est prévu et chacun indique ce qu'il apporte. Idéal pour un apéro ou un repas simple.</small></span></label>
+                    </div>
+                    <p id="meal-mode-hint" class="hidden text-xs text-amber-600 dark:text-amber-400 mt-1.5"></p>
+                </div>
                 <div class="grid grid-cols-2 gap-3 sm:gap-4">
                     <div class="min-w-0">
                         <label for="meal-date" class="block text-xs font-semibold uppercase tracking-wider dark:text-slate-400 text-slate-600 mb-1"><i class="fa-solid fa-calendar-day text-amber-500 mr-1"></i> Date *</label>
@@ -1123,6 +1135,16 @@
                 <div>
                     <label for="dish-link" class="block text-xs font-semibold uppercase tracking-wider dark:text-slate-400 text-slate-600 mb-1">Lien (recette, produit…)</label>
                     <input type="url" id="dish-link" maxlength="2000" class="w-full dark:bg-slate-800 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 focus:outline-none focus:border-amber-500" placeholder="https://...">
+                </div>
+                <div id="dish-bring-wrap" class="hidden rounded-2xl border dark:border-slate-700/60 border-slate-300 dark:bg-slate-800/60 bg-slate-100 p-3 space-y-3">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" id="dish-bring-self" class="mt-1 w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
+                        <span class="text-sm dark:text-slate-200 text-slate-800"><strong>C'est moi qui l'apporte</strong><span class="block text-xs dark:text-slate-400 text-slate-500">Vous êtes noté(e) tout de suite comme responsable. D'autres pourront se joindre à vous.</span></span>
+                    </label>
+                    <div id="dish-bring-modes" class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Fait maison ou acheté">
+                        <label class="option-card relative" data-mode="homemade"><input type="radio" name="dish-bring-mode" value="homemade"><span class="option-emoji" aria-hidden="true">👩‍🍳</span><span class="min-w-0"><strong class="dark:text-white text-slate-900">Fait maison</strong></span></label>
+                        <label class="option-card relative" data-mode="bought"><input type="radio" name="dish-bring-mode" value="bought"><span class="option-emoji" aria-hidden="true">🛒</span><span class="min-w-0"><strong class="dark:text-white text-slate-900">Acheté</strong></span></label>
+                    </div>
                 </div>
                 <div class="flex items-center justify-end gap-3 pt-3 border-t dark:border-slate-800 border-slate-200">
                     <button type="button" id="btn-close-modal-dish" class="px-4 py-2 rounded-xl dark:bg-slate-800 bg-slate-200 dark:hover:bg-slate-700 hover:bg-slate-300 dark:text-slate-300 text-slate-700 text-sm font-semibold transition">Annuler</button>
@@ -4396,12 +4418,25 @@
         // prennent en charge chaque plat retenu (fait maison ou acheté), avec un suivi jusqu'à « Prêt ».
         // Même logique que les cadeaux : Proposé → Retenu → Pris en charge → En cours → Prêt (ou Non retenu).
         const MENU_COURSES = [
+            { key: 'apero',    label: 'Apéro',           plural: 'Apéro',            emoji: '🥂', add: "pour l'apéro", placeholder: 'Ex : Toasts au saumon, gougères, olives', helpPlaceholder: 'Ex : 30 toasts, chips et olives', multi: true },
             { key: 'entree',   label: 'Entrée',          plural: 'Entrées',          emoji: '🥗', add: 'une entrée',  placeholder: 'Ex : Foie gras mi-cuit maison' },
             { key: 'plat',     label: 'Plat principal',  plural: 'Plats principaux', emoji: '🍗', add: 'un plat',     placeholder: 'Ex : Chapon aux marrons' },
             { key: 'fromage',  label: 'Fromage',         plural: 'Fromages',         emoji: '🧀', add: 'un fromage',  placeholder: 'Ex : Plateau de fromages affinés' },
             { key: 'dessert',  label: 'Dessert',         plural: 'Desserts',         emoji: '🍰', add: 'un dessert',  placeholder: 'Ex : Bûche glacée vanille-framboise' },
-            { key: 'boissons', label: 'Vins & boissons', plural: 'Vins & boissons',  emoji: '🍷', add: 'une boisson', placeholder: 'Ex : Champagne brut', shared: true }
+            { key: 'boissons', label: 'Vins & boissons', plural: 'Vins & boissons',  emoji: '🍷', add: 'une boisson', placeholder: 'Ex : Champagne brut', helpPlaceholder: 'Ex : 2 bouteilles de champagne brut', shared: true, multi: true }
         ];
+        // Deux façons d'organiser un repas, au choix lors de sa création
+        const MEAL_MODES = {
+            vote:   { emoji: '🗳️', label: 'Avec votes', chip: 'Avec votes' },
+            simple: { emoji: '📝', label: 'Simple, sans vote', chip: 'Sans vote' }
+        };
+        function mealMode(meal) { return meal && meal.mode === 'simple' ? 'simple' : 'vote'; }
+        function isSimpleMeal(meal) { return mealMode(meal) === 'simple'; }
+        // Étape effective : un repas simple est directement en « préparation » (qui apporte quoi)
+        function mealPhase(meal) { return isSimpleMeal(meal) ? 'preparing' : ((meal && meal.phase) || 'proposals'); }
+        function defaultPrepMode(courseKey) { return ['boissons', 'fromage'].includes(courseKey) ? 'bought' : 'homemade'; }
+        let menuSchemaOutdated = false; // base pas encore mise à jour (script SQL à relancer pour l'Apéro et le mode simple)
+        let lastDishCourse = null;      // dernière catégorie utilisée (présélectionnée au prochain ajout)
         const MENU_PHASES = [
             { key: 'proposals', label: 'Propositions', hint: 'Chacun propose et donne ses priorités' },
             { key: 'choosing',  label: 'Choix du menu', hint: "L'organisateur retient les plats" },
@@ -4492,8 +4527,10 @@
             if (hs.some(h => h.status !== 'assigned')) return 'in_progress';
             return 'assigned';
         }
-        function dishStateBadge(state) {
-            const b = DISH_STATE_INFO[state] || DISH_STATE_INFO.proposed;
+        function dishStateBadge(state, meal) {
+            const b = (state === 'selected' && isSimpleMeal(meal))
+                ? ['bg-amber-500/20 text-amber-300 border-amber-500/30', 'fa-clipboard-list', 'À prévoir']
+                : (DISH_STATE_INFO[state] || DISH_STATE_INFO.proposed);
             return `<span class="${GIFT_BADGE_BASE} ${b[0]}"><i class="fa-solid ${b[1]}"></i> ${b[2]}</span>`;
         }
         function helperStateLabel(h) {
@@ -4537,6 +4574,15 @@
         function attrEsc(v) { return String(v).replace(/["\\]/g, ''); }
 
         // ----- Chargement et temps réel -----
+        // Message clair quand une fonction nouvelle n'est pas encore prise en charge par la base
+        function menuDbError(message, err) {
+            const txt = `${(err && err.code) || ''} ${(err && err.message) || ''} ${(err && err.details) || ''}`;
+            if (/23514|42703|PGRST204|check constraint|\bmode\b|apero/i.test(txt)) {
+                console.error(err);
+                return `${message} La base de données doit d'abord être mise à jour pour cette fonction : relancez le script « menu_noel_migration.sql » dans Supabase (SQL Editor). C'est sans risque, toutes les données sont conservées.`;
+            }
+            return withDbDetail(message, err);
+        }
         function isMissingTableError(err) {
             const txt = `${(err && err.code) || ''} ${(err && err.message) || ''} ${(err && err.details) || ''}`;
             return /PGRST205|PGRST202|42P01|42883|does not exist|schema cache|Could not find the (table|function)/i.test(txt);
@@ -4545,6 +4591,15 @@
             try {
                 const mealsRes = await sb.from('family_meals').select('*');
                 if (mealsRes.error) throw mealsRes.error;
+                // La colonne « mode » arrive avec la mise à jour du script SQL (Apéro + repas sans vote)
+                const rows = mealsRes.data || [];
+                if (rows.length) {
+                    menuSchemaOutdated = !rows.some(m => Object.prototype.hasOwnProperty.call(m, 'mode'));
+                } else {
+                    const probe = await sb.from('family_meals').select('id, mode').limit(1);
+                    const txt = probe.error ? `${probe.error.code || ''} ${probe.error.message || ''}` : '';
+                    menuSchemaOutdated = /42703|\bmode\b/i.test(txt);
+                }
                 const [dRes, vRes, hRes, cRes] = await Promise.all([
                     sb.from('meal_dishes').select('*').order('created_at', { ascending: true }),
                     sb.from('meal_dish_votes').select('*'),
@@ -4648,9 +4703,10 @@
                 const d = parseLocalDate(meal.meal_date);
                 if (d && d < today) return;
                 const ds = mealDishes(meal);
-                if (meal.phase === 'proposals') n += ds.filter(x => !myDishVote(x)).length;
-                else if (meal.phase === 'preparing') n += ds.filter(isRetained).map(myDishHelp).filter(h => h && h.status !== 'ready').length;
-                else if (meal.phase === 'choosing' && isMealOrganizer(meal)) n += 1;
+                const phase = mealPhase(meal);
+                if (phase === 'proposals') n += ds.filter(x => !myDishVote(x)).length;
+                else if (phase === 'preparing') n += ds.filter(isRetained).map(myDishHelp).filter(h => h && h.status !== 'ready').length;
+                else if (phase === 'choosing' && isMealOrganizer(meal)) n += 1;
             });
             return n;
         }
@@ -4667,16 +4723,20 @@
         }
         function detectMenuChangesByOthers() {
             const next = new Map();
-            mealsCache.forEach(m => next.set('meal:' + m.id, m.phase));
+            mealsCache.forEach(m => { next.set('meal:' + m.id, m.phase); next.set('mode:' + m.id, mealMode(m)); });
             dishesCache.forEach(d => next.set('dish:' + d.id, dishState(d)));
             if (menuSnapshot) {
                 const phaseChanged = new Set();
                 mealsCache.forEach(m => {
                     const prev = menuSnapshot.get('meal:' + m.id);
-                    if (prev && prev !== m.phase) {
+                    const prevMode = menuSnapshot.get('mode:' + m.id);
+                    const modeChanged = prevMode && prevMode !== mealMode(m);
+                    if ((prev && prev !== m.phase) || modeChanged) {
                         phaseChanged.add(m.id);
                         dishesCache.filter(d => d.meal_id === m.id).forEach(d => dropPin('dish', d.id));
-                        if (!menuOwnChanges.has(m.id)) notifyPhaseChangeByOther(m, prev, m.phase);
+                        if (menuOwnChanges.has(m.id)) return;
+                        if (modeChanged) notifyModeChangeByOther(m);
+                        else notifyPhaseChangeByOther(m, prev, m.phase);
                     }
                 });
                 let shown = 0;
@@ -4711,6 +4771,13 @@
             } else if (to === 'choosing') {
                 showActionToast({ accent: 'selected', icon: 'fa-pen', title: 'Sélection en cours de modification', message: `${host} ajuste le menu de ${q}.`, actions, duration: 6000 });
             }
+            pulseNavTab('menu');
+        }
+        function notifyModeChangeByOther(meal) {
+            const actions = currentTab === 'menu' ? [] : [{ label: 'Voir le menu', icon: 'fa-utensils', primary: true, onClick: () => goToMeal(meal) }];
+            const q = `« ${meal.title} »`;
+            if (isSimpleMeal(meal)) showActionToast({ accent: 'info', icon: 'fa-clipboard-list', title: 'Repas simplifié 📝', message: `${q} se passe maintenant de votes : indiquez directement ce que vous apportez.`, actions, duration: 7000 });
+            else showActionToast({ accent: 'info', icon: 'fa-check-to-slot', title: 'Repas avec votes 🗳️', message: `Proposez vos plats et donnez vos priorités pour ${q}.`, actions, duration: 7000 });
             pulseNavTab('menu');
         }
         function dishPinTexts(pin, dish, fate) {
@@ -4835,18 +4902,21 @@
             const meals = mealsForFamily(menuFamilyId);
             const meal = currentMeal();
             if (!meal) {
-                menuBody.innerHTML = menuPanelHtml('🎄', `Aucun repas prévu pour ${escapeHtml(family ? family.name : 'cette famille')}`,
-                    "Créez le réveillon : chacun pourra proposer ses plats et indiquer ses priorités. Vous en serez l'organisateur et déciderez du menu final.",
+                menuBody.innerHTML = schemaNoticeHtml() + menuPanelHtml('🎄', `Aucun repas prévu pour ${escapeHtml(family ? family.name : 'cette famille')}`,
+                    "Créez le réveillon et choisissez comment l'organiser : avec des votes (chacun propose et donne ses priorités, puis vous arrêtez le menu) ou simplement en listant qui apporte quoi.",
                     `<button type="button" class="${btnPrimaryLg}" data-menu-action="create-meal"><i class="fa-solid fa-utensils"></i> Organiser le réveillon du 24 décembre</button>`);
                 return;
             }
             const org = isMealOrganizer(meal);
             const dishes = mealDishes(meal);
+            const phase = mealPhase(meal);
             menuBody.innerHTML = [
+                schemaNoticeHtml(),
                 mealCardHtml(meal, family, meals, dishes, org),
-                meal.phase === 'preparing' ? menuCardHtml(meal, dishes) : '',
+                phase === 'preparing' ? menuCardHtml(meal, dishes) : '',
                 courseSectionsHtml(meal, dishes, org),
-                meal.phase === 'preparing' ? rejectedSectionHtml(meal, dishes, org) : ''
+                isSimpleMeal(meal) ? simpleAddBarHtml(meal, dishes) : '',
+                phase === 'preparing' ? rejectedSectionHtml(meal, dishes, org) : ''
             ].join('');
             bindGiftMenus(menuBody);
             menuBody.querySelectorAll('.dish-comment-input').forEach(inp => {
@@ -4862,10 +4932,31 @@
                 if (el) el.focus({ preventScroll: true });
             }
         }
+        // Bandeau discret tant que la base n'a pas reçu la mise à jour du script SQL
+        function schemaNoticeHtml() {
+            if (!menuSchemaOutdated) return '';
+            return `<div class="menu-callout" role="status"><span class="text-2xl leading-none shrink-0 hidden sm:block" aria-hidden="true">🛠️</span><div class="menu-callout-text"><strong>Mise à jour de la base à faire</strong>Pour la catégorie Apéro et les repas sans vote, relancez le script « menu_noel_migration.sql » dans Supabase (SQL Editor). C'est sans risque : toutes les données sont conservées.</div></div>`;
+        }
+        // Repas simple : boutons d'ajout pour les catégories encore vides
+        function simpleAddBarHtml(meal, dishes) {
+            const present = new Set(dishes.filter(dishPlacedInMenu).map(d => d.course));
+            const missing = MENU_COURSES.filter(c => !present.has(c.key));
+            if (!missing.length) return '';
+            return `<section class="dark:bg-slate-900/60 bg-white/70 border dark:border-slate-800 border-slate-200 rounded-3xl p-4 sm:p-5" aria-label="Ajouter dans une catégorie">
+                <p class="text-xs font-semibold dark:text-slate-300 text-slate-600 mb-2.5"><i class="fa-solid fa-plus text-amber-500 mr-1"></i> ${present.size ? 'Ajouter dans une autre catégorie' : 'Ajouter'}</p>
+                <div class="flex flex-wrap gap-2">${missing.map(c => `<button type="button" class="course-add" data-menu-action="propose" data-course="${c.key}"><span aria-hidden="true">${c.emoji}</span> ${escapeHtml(c.label)}</button>`).join('')}</div>
+            </section>`;
+        }
+        function myTodoHtml(retained) {
+            const mine = retained.filter(d => myDishHelp(d));
+            return mine.length
+                ? `<div class="menu-todo"><span class="text-xs font-semibold dark:text-slate-300 text-slate-700 self-center">Vous apportez :</span>${mine.map(d => { const h = myDishHelp(d); return `<span class="meal-chip ${h.status === 'ready' ? '' : 'is-accent'}">${h.prep_mode === 'bought' ? '🛒' : '👩‍🍳'} ${escapeHtml(d.title)} · ${helperStateLabel(h)}</span>`; }).join('')}</div>`
+                : `<div class="menu-todo"><span class="meal-chip is-accent">Vous n'apportez encore rien : choisissez ci-dessous 🙋</span></div>`;
+        }
         function stepperHtml(meal, dishes) {
-            const idx = Math.max(0, MENU_PHASES.findIndex(p => p.key === meal.phase));
+            const idx = Math.max(0, MENU_PHASES.findIndex(p => p.key === mealPhase(meal)));
             const retained = dishes.filter(isRetained);
-            const allReady = meal.phase === 'preparing' && retained.length > 0 && retained.every(d => dishState(d) === 'ready');
+            const allReady = mealPhase(meal) === 'preparing' && retained.length > 0 && retained.every(d => dishState(d) === 'ready');
             return MENU_PHASES.map((p, i) => {
                 const done = i < idx || (allReady && i === idx);
                 const cur = i === idx && !allReady;
@@ -4880,6 +4971,19 @@
             const hostName = hostId === currentUser.id ? 'vous' : (displayNameOf(hostId) || "l'organisateur");
             const icon = (e) => `<span class="text-2xl leading-none shrink-0 hidden sm:block" aria-hidden="true">${e}</span>`;
             const ghost = MENU_CALLOUT_GHOST, primary = MENU_CALLOUT_PRIMARY;
+            if (isSimpleMeal(meal)) {
+                const list = dishes.filter(isRetained);
+                const addBtn = `<div class="menu-callout-actions"><button type="button" class="${primary}" data-menu-action="propose" data-course=""><i class="fa-solid fa-plus"></i> Ajouter quelque chose</button></div>`;
+                if (!list.length) {
+                    return `<div class="menu-callout">${icon('📝')}<div class="menu-callout-text"><strong>Qui apporte quoi ?</strong>Pas de vote pour ce repas : ajoutez directement ce qui est prévu (apéro, plats, boissons…) et indiquez ce que vous apportez. Chacun peut compléter la liste.</div>${addBtn}</div>`;
+                }
+                const ready = list.filter(d => dishState(d) === 'ready').length;
+                const covered = list.filter(d => dishHelpers(d).length).length;
+                if (ready === list.length) {
+                    return `<div class="menu-callout is-success">${icon('🎉')}<div class="menu-callout-text"><strong>Tout est prêt pour « ${escapeHtml(meal.title)} » !</strong>Bon appétit et bonne fête ! 🎄</div>${addBtn}</div>`;
+                }
+                return `<div class="menu-callout">${icon('📝')}<div class="menu-callout-text"><strong>Qui apporte quoi ?</strong>${covered}/${list.length} pris en charge · ${ready}/${list.length} ${plural(ready, 'prêt', 'prêts')}. Ajoutez ce qui manque ou choisissez ce que vous apportez.${myTodoHtml(list)}</div>${addBtn}</div>`;
+            }
             if (meal.phase === 'proposals') {
                 const unvoted = dishes.filter(d => !myDishVote(d));
                 const voters = new Set();
@@ -4892,7 +4996,7 @@
                 const text = org
                     ? `<strong>Étape 1 · Propositions et priorités</strong>${dishes.length} ${plural(dishes.length, 'proposition', 'propositions')} · ${voters.size} ${plural(voters.size, 'membre', 'membres')} sur ${members} ${plural(voters.size, 'a', 'ont')} donné ${plural(voters.size, 'son', 'leur')} avis. Quand chacun s'est exprimé, clôturez les votes pour choisir le menu.`
                     : `<strong>À vous de jouer !</strong>Proposez vos idées et indiquez vos priorités (🔥 Haute · ⭐ Moyenne · 🌱 Basse). ${escapeHtml(capitalize(hostName))} arrêtera ensuite le menu.`;
-                const actions = `<button type="button" class="${ghost}" data-menu-action="propose" data-course="entree"><i class="fa-solid fa-plus"></i> Proposer un plat</button>`
+                const actions = `<button type="button" class="${ghost}" data-menu-action="propose" data-course=""><i class="fa-solid fa-plus"></i> Proposer un plat</button>`
                     + (org ? `<button type="button" class="${primary}" data-menu-action="phase" data-to="choosing">Clôturer les votes <i class="fa-solid fa-arrow-right"></i></button>` : '');
                 return `<div class="menu-callout">${icon('💡')}<div class="menu-callout-text">${text}${todo}</div><div class="menu-callout-actions">${actions}</div></div>`;
             }
@@ -4915,10 +5019,7 @@
             if (retained.length && ready === retained.length) {
                 return `<div class="menu-callout is-success">${icon('🎉')}<div class="menu-callout-text"><strong>Tout est prêt pour « ${escapeHtml(meal.title)} » !</strong>Bon appétit et joyeux Noël ! 🎄</div>${editSel}</div>`;
             }
-            const mine = retained.filter(d => myDishHelp(d));
-            const myTodo = mine.length
-                ? `<div class="menu-todo"><span class="text-xs font-semibold dark:text-slate-300 text-slate-700 self-center">Vous apportez :</span>${mine.map(d => { const h = myDishHelp(d); return `<span class="meal-chip ${h.status === 'ready' ? '' : 'is-accent'}">${h.prep_mode === 'bought' ? '🛒' : '👩‍🍳'} ${escapeHtml(d.title)} · ${helperStateLabel(h)}</span>`; }).join('')}</div>`
-                : `<div class="menu-todo"><span class="meal-chip is-accent">Vous n'apportez encore rien : choisissez un plat ci-dessous 🙋</span></div>`;
+            const myTodo = myTodoHtml(retained);
             return `<div class="menu-callout">${icon('👩‍🍳')}<div class="menu-callout-text"><strong>Étape 3 · Préparation</strong>${covered}/${retained.length} ${plural(retained.length, 'plat pris', 'plats pris')} en charge · ${ready}/${retained.length} ${plural(ready, 'prêt', 'prêts')}. Plusieurs personnes peuvent se partager un plat ou les boissons.${myTodo}</div>${editSel}</div>`;
         }
         function mealCardHtml(meal, family, meals, dishes, org) {
@@ -4929,7 +5030,8 @@
                 meal.meal_time ? `<span class="meal-chip"><i class="fa-solid fa-clock"></i> ${escapeHtml(mealTimeLabel(meal.meal_time))}</span>` : '',
                 meal.location ? `<span class="meal-chip"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(meal.location)}</span>` : '',
                 meal.guests ? `<span class="meal-chip"><i class="fa-solid fa-user-group"></i> ${Number(meal.guests)} ${plural(Number(meal.guests), 'convive', 'convives')}</span>` : '',
-                hostId ? `<span class="meal-chip"><i class="fa-solid fa-crown"></i> Organisé par ${escapeHtml(hostId === currentUser.id ? 'vous' : displayNameOf(hostId))}</span>` : ''
+                hostId ? `<span class="meal-chip"><i class="fa-solid fa-crown"></i> Organisé par ${escapeHtml(hostId === currentUser.id ? 'vous' : displayNameOf(hostId))}</span>` : '',
+                `<span class="meal-chip" title="${isSimpleMeal(meal) ? 'Pas de vote : on liste directement qui apporte quoi' : 'Propositions, votes puis choix du menu'}"><span aria-hidden="true">${MEAL_MODES[mealMode(meal)].emoji}</span> ${MEAL_MODES[mealMode(meal)].chip}</span>`
             ].join('');
             const pills = meals.length > 1
                 ? `<div class="flex flex-wrap gap-2 mb-4 relative z-10" aria-label="Repas de la famille">${meals.map(m => `<button type="button" class="meal-pill ${m.id === meal.id ? 'is-on' : ''}" data-menu-action="switch-meal" data-meal-id="${escapeHtml(m.id)}" aria-pressed="${m.id === meal.id}">${escapeHtml(m.title)} · ${escapeHtml(shortMealDate(m.meal_date))}</button>`).join('')}</div>`
@@ -4954,8 +5056,8 @@
                     </div>
                     ${actions}
                 </div>
-                <div class="menu-stepper mt-4 sm:mt-5 relative z-10" role="list" aria-label="Étapes du repas">${stepperHtml(meal, dishes)}</div>
-                <div class="mt-3 relative z-10">${calloutHtml(meal, dishes, org)}</div>
+                ${isSimpleMeal(meal) ? '' : `<div class="menu-stepper mt-4 sm:mt-5 relative z-10" role="list" aria-label="Étapes du repas">${stepperHtml(meal, dishes)}</div>`}
+                <div class="${isSimpleMeal(meal) ? 'mt-4 sm:mt-5' : 'mt-3'} relative z-10">${calloutHtml(meal, dishes, org)}</div>
             </section>`;
         }
         // Carte « restaurant » du menu arrêté
@@ -4993,7 +5095,8 @@
             </section>`;
         }
         function courseSectionsHtml(meal, dishes, org) {
-            const phase = meal.phase;
+            const phase = mealPhase(meal);
+            const simple = isSimpleMeal(meal);
             return MENU_COURSES.map(course => {
                 let list = dishes.filter(d => d.course === course.key);
                 if (phase === 'preparing') list = list.filter(dishPlacedInMenu);
@@ -5002,8 +5105,10 @@
                 const leaders = phase !== 'preparing' && maxScore > 0
                     ? new Set(list.filter(d => dishScore(d) === maxScore && d.status !== 'rejected').map(d => d.id)) : new Set();
                 const n = list.length;
-                const countLabel = phase === 'preparing' ? `${n} ${plural(n, 'retenu', 'retenus')}` : `${n} ${plural(n, 'proposition', 'propositions')}`;
-                const canAdd = phase === 'proposals' || org;
+                if (simple && !n) return ''; // catégories vides : proposées dans la barre « Ajouter »
+                const countLabel = simple ? `${n} ${plural(n, 'prévu', 'prévus')}`
+                    : phase === 'preparing' ? `${n} ${plural(n, 'retenu', 'retenus')}` : `${n} ${plural(n, 'proposition', 'propositions')}`;
+                const canAdd = simple || phase === 'proposals' || org;
                 const cards = list.map(d => {
                     let fate = 'stay';
                     if (phase === 'preparing' && getPin('dish', d.id)) fate = isRetained(d) ? 'stay' : 'hide';
@@ -5082,7 +5187,8 @@
             </div>`;
         }
         function dishCardHtml(dish, meal, ctx) {
-            const phase = meal.phase;
+            const phase = mealPhase(meal);
+            const simple = isSimpleMeal(meal);
             const org = ctx.org;
             const course = ctx.course || menuCourse(dish.course);
             const state = dishState(dish);
@@ -5098,8 +5204,9 @@
             const id = escapeHtml(dish.id);
             const da = (action, extra = '') => `data-menu-action="${action}" data-dish-id="${id}"${extra ? ' ' + extra : ''}`;
             // ----- Informations -----
-            const proposer = dish.proposed_by
-                ? `<span class="text-xs text-amber-500 dark:text-amber-400 font-medium"><i class="fa-solid fa-lightbulb"></i> ${isProposer ? 'Votre idée' : `Idée de ${escapeHtml(memberName(dish.proposed_by))}`}</span>` : '';
+            const proposer = !dish.proposed_by ? ''
+                : simple ? `<span class="text-xs text-slate-500 dark:text-slate-400 font-medium"><i class="fa-solid fa-user-pen"></i> Ajouté par ${isProposer ? 'vous' : escapeHtml(displayNameOf(dish.proposed_by))}</span>`
+                : `<span class="text-xs text-amber-500 dark:text-amber-400 font-medium"><i class="fa-solid fa-lightbulb"></i> ${isProposer ? 'Votre idée' : `Idée de ${escapeHtml(memberName(dish.proposed_by))}`}</span>`;
             const courseChip = ctx.showCourse ? `<span class="meal-chip">${course.emoji} ${escapeHtml(course.label)}</span>` : '';
             const leader = ctx.leader ? `<span class="dish-rank"><i class="fa-solid fa-trophy"></i> En tête</span>` : '';
             // ----- Suivi : priorités de la famille (avant la préparation) ou personnes qui s'en occupent -----
@@ -5164,7 +5271,13 @@
                 }
                 if (org) {
                     if (menu.length) menu.push('<hr>');
-                    menu.push(`<button type="button" ${da('assign')}><i class="fa-solid fa-user-plus"></i> Attribuer à quelqu'un</button>`, editItem, `<button type="button" ${da('set-status', 'data-to="rejected"')}><i class="fa-solid fa-ban"></i> Retirer du menu</button>`, deleteItem);
+                    menu.push(`<button type="button" ${da('assign')}><i class="fa-solid fa-user-plus"></i> Attribuer à quelqu'un</button>`, editItem);
+                    if (!simple) menu.push(`<button type="button" ${da('set-status', 'data-to="rejected"')}><i class="fa-solid fa-ban"></i> Retirer du menu</button>`);
+                    menu.push(deleteItem);
+                } else if (simple && isProposer) {
+                    // Repas simple : chacun peut modifier ou supprimer ce qu'il a ajouté
+                    if (menu.length) menu.push('<hr>');
+                    menu.push(editItem, deleteItem);
                 }
             } else if (org) {
                 primary = `<button type="button" class="${MENU_BTN_GHOST}" ${da('set-status', 'data-to="selected"')}><i class="fa-solid fa-plus mr-1"></i> Ajouter au menu</button>`;
@@ -5181,7 +5294,7 @@
                         ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="gcard-link text-amber-500 dark:text-amber-400 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square"></i> Voir le lien</a>` : ''}
                     </div>
                     <div class="gcard-followup">
-                        ${dishStateBadge(state)}
+                        ${dishStateBadge(state, meal)}
                         ${followup}
                     </div>
                 </div>
@@ -5285,6 +5398,20 @@
             document.getElementById('meal-location').value = editing ? (meal.location || '') : '';
             document.getElementById('meal-guests').value = editing && meal.guests ? meal.guests : '';
             document.getElementById('meal-notes').value = editing ? (meal.notes || '') : '';
+            // Mode : avec votes pour le premier repas (réveillon), simple pour les suivants ; modifiable
+            const mode = editing ? mealMode(meal) : (existing && !menuSchemaOutdated ? 'simple' : 'vote');
+            const hasDishes = editing && mealDishes(meal).length > 0;
+            const voteLocked = editing && mode === 'simple' && hasDishes;
+            const simpleLocked = menuSchemaOutdated;
+            setModeCardLocked('vote', voteLocked);
+            setModeCardLocked('simple', simpleLocked);
+            const hint = document.getElementById('meal-mode-hint');
+            hint.textContent = simpleLocked ? 'Le mode simple sera disponible après la mise à jour de la base (script « menu_noel_migration.sql » à relancer).'
+                : voteLocked ? 'Des plats sont déjà prévus : ce repas ne peut plus passer en mode « avec votes ».'
+                : (editing && mode === 'vote' && hasDishes) ? 'Passer en mode simple ajoute directement à la liste toutes les propositions non écartées.'
+                : '';
+            hint.classList.toggle('hidden', !hint.textContent);
+            setMealModeUI(mode);
             const hostSel = document.getElementById('meal-host');
             const ids = familyMemberIds(family.id);
             if (!ids.includes(currentUser.id)) ids.unshift(currentUser.id);
@@ -5298,6 +5425,25 @@
             modalMeal.classList.remove('hidden');
             setTimeout(() => document.getElementById('meal-title').focus(), 50);
         }
+        function setMealModeUI(mode) {
+            document.querySelectorAll('#meal-mode-options .option-card').forEach(l => {
+                const on = l.dataset.mealMode === mode;
+                l.classList.toggle('is-checked', on);
+                l.querySelector('input').checked = on;
+            });
+            document.getElementById('meal-host-hint').textContent = mode === 'simple'
+                ? "L'organisateur peut modifier le repas et attribuer les plats."
+                : "L'organisateur clôture les votes, arrête le menu et peut attribuer les plats.";
+        }
+        function setModeCardLocked(mode, locked) {
+            const card = document.querySelector(`#meal-mode-options .option-card[data-meal-mode="${mode}"]`);
+            if (!card) return;
+            card.classList.toggle('is-disabled', locked);
+            card.querySelector('input').disabled = locked;
+        }
+        document.getElementById('meal-mode-options').addEventListener('change', (e) => {
+            if (e.target.name === 'meal-mode') setMealModeUI(e.target.value);
+        });
         const closeMealModal = () => modalMeal.classList.add('hidden');
         document.getElementById('btn-close-modal-meal').addEventListener('click', closeMealModal);
         modalMeal.addEventListener('click', (e) => { if (e.target === modalMeal) closeMealModal(); });
@@ -5322,6 +5468,24 @@
                 notes: document.getElementById('meal-notes').value.trim() || null,
                 host_id: document.getElementById('meal-host').value || currentUser.id
             };
+            const modeInput = document.querySelector('#form-meal input[name="meal-mode"]:checked');
+            const mode = modeInput ? modeInput.value : 'vote';
+            if (mode === 'simple' && menuSchemaOutdated) {
+                showAlert('Mise à jour nécessaire', "Le mode simple demande une mise à jour de la base : relancez le script « menu_noel_migration.sql » dans Supabase, puis rechargez la page.");
+                return;
+            }
+            if (!menuSchemaOutdated) payload.mode = mode;
+            const existingMeal = id ? mealsCache.find(m => m.id === id) : null;
+            const switching = !!existingMeal && mode !== mealMode(existingMeal);
+            const toInclude = switching && mode === 'simple' ? mealDishes(existingMeal).filter(d => d.status === 'proposed') : [];
+            if (switching) {
+                if (mode === 'vote' && mealDishes(existingMeal).length) { showAlert('Changement impossible', 'Des plats sont déjà prévus : ce repas ne peut plus passer en mode « avec votes ».'); return; }
+                if (mode === 'simple' && mealDishes(existingMeal).length) {
+                    const ok = await showConfirm('Passer en mode simple', `Les votes ne seront plus utilisés${toInclude.length ? ` : ${toInclude.length} ${plural(toInclude.length, 'proposition rejoint', 'propositions rejoignent')} directement la liste « qui apporte quoi »` : ''}. Continuer ?`);
+                    if (!ok) return;
+                }
+                payload.phase = mode === 'simple' ? 'preparing' : 'proposals';
+            }
             const btn = document.getElementById('btn-submit-meal');
             btn.disabled = true;
             const newId = id ? null : crypto.randomUUID();
@@ -5330,8 +5494,13 @@
                 if (id) {
                     const { error } = await sb.from('family_meals').update(payload).eq('id', id);
                     if (error) throw error;
+                    if (toInclude.length) {
+                        const { error: dErr } = await sb.from('meal_dishes').update({ status: 'selected' }).in('id', toInclude.map(d => d.id));
+                        if (dErr) throw dErr;
+                    }
+                    if (switching) mealDishes(existingMeal).forEach(d => dropPin('dish', d.id));
                 } else {
-                    const { error } = await sb.from('family_meals').insert({ ...payload, id: newId, family_id: menuFamilyId, phase: 'proposals', created_by: currentUser.id });
+                    const { error } = await sb.from('family_meals').insert({ ...payload, id: newId, family_id: menuFamilyId, phase: mode === 'simple' ? 'preparing' : 'proposals', created_by: currentUser.id });
                     if (error) throw error;
                     menuMealId = newId;
                 }
@@ -5340,10 +5509,12 @@
                 renderMenu();
                 renderMenuBadge();
                 showActionToast(id
-                    ? { accent: 'success', icon: 'fa-check', title: 'Repas mis à jour', duration: 3000 }
-                    : { accent: 'reserved', icon: 'fa-utensils', title: 'Repas créé 🎄', message: 'Proposez les premiers plats : chacun pourra ensuite indiquer ses priorités.', duration: 6500 });
+                    ? { accent: 'success', icon: 'fa-check', title: switching ? (mode === 'simple' ? 'Repas passé en mode simple 📝' : 'Repas passé en mode avec votes 🗳️') : 'Repas mis à jour', duration: 3500 }
+                    : mode === 'simple'
+                        ? { accent: 'reserved', icon: 'fa-clipboard-list', title: 'Repas créé 📝', message: "Ajoutez ce qui est prévu et indiquez ce que vous apportez : chacun peut compléter la liste.", duration: 6500 }
+                        : { accent: 'reserved', icon: 'fa-utensils', title: 'Repas créé 🎄', message: 'Proposez les premiers plats : chacun pourra ensuite indiquer ses priorités.', duration: 6500 });
             } catch (err) {
-                showAlert('Erreur', withDbDetail("Impossible d'enregistrer le repas.", err));
+                showAlert('Erreur', menuDbError("Impossible d'enregistrer le repas.", err));
             } finally {
                 btn.disabled = false;
                 setTimeout(() => menuOwnChanges.delete(id || newId), 3000);
@@ -5385,25 +5556,54 @@
             dishModalCourse = e.target.value;
             document.querySelectorAll('#dish-course-options .option-card').forEach(l => l.classList.toggle('is-checked', l.dataset.course === dishModalCourse));
             document.getElementById('dish-title').placeholder = menuCourse(dishModalCourse).placeholder;
+            if (!dishBringTouched) setDishBringMode(defaultPrepMode(dishModalCourse));
+        });
+        let dishBringTouched = false; // l'utilisateur a choisi lui-même « fait maison » ou « acheté »
+        function setDishBringMode(mode) {
+            document.querySelectorAll('#dish-bring-modes .option-card').forEach(l => {
+                const on = l.dataset.mode === mode;
+                l.classList.toggle('is-checked', on);
+                l.querySelector('input').checked = on;
+            });
+        }
+        function syncDishBringUI() {
+            const on = document.getElementById('dish-bring-self').checked;
+            document.getElementById('dish-bring-modes').classList.toggle('hidden', !on);
+        }
+        document.getElementById('dish-bring-self').addEventListener('change', syncDishBringUI);
+        document.getElementById('dish-bring-modes').addEventListener('change', (e) => {
+            if (e.target.name !== 'dish-bring-mode') return;
+            dishBringTouched = true;
+            setDishBringMode(e.target.value);
         });
         function openDishModal(dish, course) {
             const meal = currentMeal();
             if (!meal) return;
             const editing = !!dish;
-            if (!editing && meal.phase !== 'proposals' && !isMealOrganizer(meal)) {
+            const simple = isSimpleMeal(meal);
+            const phase = mealPhase(meal);
+            if (!editing && phase !== 'proposals' && !simple && !isMealOrganizer(meal)) {
                 showAlert('Propositions closes', "Les propositions sont closes pour ce repas. Utilisez les commentaires pour suggérer une idée à l'organisateur.");
                 return;
             }
-            dishModalCourse = editing ? dish.course : (MENU_COURSES.some(c => c.key === course) ? course : 'entree');
+            dishModalCourse = editing ? dish.course
+                : MENU_COURSES.some(c => c.key === course) ? course
+                : (lastDishCourse || MENU_COURSES[0].key);
             renderDishCourseOptions(dishModalCourse);
             document.getElementById('dish-id').value = editing ? dish.id : '';
             document.getElementById('dish-title').value = editing ? dish.title : '';
             document.getElementById('dish-title').placeholder = menuCourse(dishModalCourse).placeholder;
             document.getElementById('dish-description').value = editing ? (dish.description || '') : '';
             document.getElementById('dish-link').value = editing ? (dish.link || '') : '';
-            const direct = meal.phase === 'preparing';
-            document.getElementById('dish-modal-title').textContent = editing ? 'Modifier le plat' : (direct ? 'Ajouter au menu' : 'Proposer un plat');
-            document.getElementById('btn-submit-dish').textContent = editing ? 'Enregistrer' : (direct ? 'Ajouter au menu' : 'Proposer');
+            const direct = phase === 'preparing';
+            document.getElementById('dish-modal-title').textContent = editing ? 'Modifier' : simple ? 'Ajouter' : (direct ? 'Ajouter au menu' : 'Proposer un plat');
+            document.getElementById('btn-submit-dish').textContent = editing ? 'Enregistrer' : simple ? 'Ajouter' : (direct ? 'Ajouter au menu' : 'Proposer');
+            // Ajout direct (repas simple ou menu déjà validé) : on peut se déclarer tout de suite
+            document.getElementById('dish-bring-wrap').classList.toggle('hidden', editing || !direct);
+            document.getElementById('dish-bring-self').checked = !editing && simple;
+            dishBringTouched = false;
+            setDishBringMode(defaultPrepMode(dishModalCourse));
+            syncDishBringUI();
             modalDish.classList.remove('hidden');
             setTimeout(() => document.getElementById('dish-title').focus(), 50);
         }
@@ -5417,10 +5617,19 @@
             const id = document.getElementById('dish-id').value;
             const title = document.getElementById('dish-title').value.trim();
             if (!title) return;
+            const simple = isSimpleMeal(meal);
             const rawLink = document.getElementById('dish-link').value.trim();
             const link = rawLink ? safeLink(rawLink) : '';
             if (rawLink && !link) { showAlert('Lien invalide', 'Indiquez une adresse web commençant par http:// ou https://.'); return; }
             const payload = { course: dishModalCourse, title, description: document.getElementById('dish-description').value.trim() || null, link: link || null };
+            if (payload.course === 'apero' && menuSchemaOutdated) {
+                showAlert('Mise à jour nécessaire', "La catégorie Apéro demande une mise à jour de la base : relancez le script « menu_noel_migration.sql » dans Supabase, puis rechargez la page.");
+                return;
+            }
+            const bring = !id && !document.getElementById('dish-bring-wrap').classList.contains('hidden') && document.getElementById('dish-bring-self').checked;
+            const bringInput = document.querySelector('#form-dish input[name="dish-bring-mode"]:checked');
+            const bringMode = bringInput ? bringInput.value : defaultPrepMode(payload.course);
+            let bringFailed = false;
             const btn = document.getElementById('btn-submit-dish');
             btn.disabled = true;
             const newId = id ? null : crypto.randomUUID();
@@ -5430,8 +5639,13 @@
                     const { error } = await sb.from('meal_dishes').update(payload).eq('id', id);
                     if (error) throw error;
                 } else {
-                    const { error } = await sb.from('meal_dishes').insert({ ...payload, id: newId, meal_id: meal.id, proposed_by: currentUser.id, status: meal.phase === 'preparing' ? 'selected' : 'proposed' });
+                    const { error } = await sb.from('meal_dishes').insert({ ...payload, id: newId, meal_id: meal.id, proposed_by: currentUser.id, status: mealPhase(meal) === 'preparing' ? 'selected' : 'proposed' });
                     if (error) throw error;
+                    lastDishCourse = payload.course;
+                    if (bring) {
+                        const { error: hErr } = await sb.from('meal_dish_helpers').insert({ dish_id: newId, user_id: currentUser.id, prep_mode: bringMode, note: null, status: 'assigned' });
+                        if (hErr) { console.error(hErr); bringFailed = true; }
+                    }
                 }
                 closeDishModal();
                 await loadMenuData();
@@ -5440,14 +5654,18 @@
                 if (newId) {
                     requestAnimationFrame(() => flashItem('dish', newId, true));
                     const c = menuCourse(payload.course);
-                    showActionToast(meal.phase === 'preparing'
-                        ? { accent: 'selected', icon: 'fa-utensils', title: 'Ajouté au menu', message: `« ${title} » attend maintenant quelqu'un pour s'en occuper.`, duration: 5000 }
-                        : { accent: 'proposed', icon: 'fa-lightbulb', title: 'Plat proposé 💡', message: `« ${title} » rejoint la catégorie ${c.label}. N'oubliez pas d'indiquer votre priorité !`, duration: 5500 });
+                    if (bring && !bringFailed) {
+                        showActionToast({ accent: 'assigned', icon: 'fa-hand', title: 'Ajouté, merci ! 🙌', message: `Vous apportez « ${title} » (${bringMode === 'bought' ? 'acheté' : 'fait maison'}).`, duration: 5000 });
+                    } else if (mealPhase(meal) === 'preparing') {
+                        showActionToast({ accent: 'selected', icon: 'fa-utensils', title: simple ? 'Ajouté à la liste' : 'Ajouté au menu', message: bringFailed ? `« ${title} » est ajouté, mais votre prise en charge n'a pas pu être enregistrée : utilisez « Je m'en occupe ».` : `« ${title} » attend maintenant quelqu'un pour s'en occuper.`, duration: 5500 });
+                    } else {
+                        showActionToast({ accent: 'proposed', icon: 'fa-lightbulb', title: 'Plat proposé 💡', message: `« ${title} » rejoint la catégorie ${c.label}. N'oubliez pas d'indiquer votre priorité !`, duration: 5500 });
+                    }
                 } else {
                     showActionToast({ accent: 'success', icon: 'fa-check', title: 'Plat modifié', duration: 3000 });
                 }
             } catch (err) {
-                showAlert('Erreur', withDbDetail("Impossible d'enregistrer ce plat.", err));
+                showAlert('Erreur', menuDbError("Impossible d'enregistrer ce plat.", err));
             } finally {
                 btn.disabled = false;
                 setTimeout(() => menuOwnChanges.delete(id || newId), 3000);
@@ -5472,7 +5690,7 @@
         // ----- Priorités (votes) : mise à jour immédiate à l'écran, puis enregistrement -----
         async function toggleDishVote(dish, priority) {
             const meal = mealsCache.find(m => m.id === dish.meal_id);
-            if (!meal || meal.phase !== 'proposals') { showAlert('Votes clos', "L'organisateur a clôturé les votes pour ce repas."); return; }
+            if (!meal || mealPhase(meal) !== 'proposals') { showAlert('Votes clos', "L'organisateur a clôturé les votes pour ce repas."); return; }
             if (!DISH_PRIORITIES[priority]) return;
             const list = dishVotesCache[dish.id] || (dishVotesCache[dish.id] = []);
             const idx = list.findIndex(v => v.user_id === currentUser.id);
@@ -5521,7 +5739,7 @@
                 const { error } = await sb.from('meal_dishes').update({ status: to }).eq('id', dish.id);
                 if (error) throw error;
                 dish.status = to;
-                confirmPin(pin, dishState(dish), meal.phase === 'preparing' ? PIN_MS_MINE : PIN_MS_SHORT);
+                confirmPin(pin, dishState(dish), mealPhase(meal) === 'preparing' ? PIN_MS_MINE : PIN_MS_SHORT);
                 renderMenu();
                 renderMenuBadge();
                 refreshMenuSoon();
@@ -5541,7 +5759,7 @@
                     .map(d => ({ d, s: dishScore(d) })).filter(x => x.s > 0)
                     .sort((a, b) => b.s - a.s || byCreation(a.d, b.d));
                 if (!scored.length) return;
-                if (c.shared) picks.push(...scored.map(x => x.d));
+                if (c.multi) picks.push(...scored.map(x => x.d));
                 else picks.push(scored[0].d);
             });
             return picks;
@@ -5575,7 +5793,7 @@
             if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
         }
         async function changeMealPhase(meal, to) {
-            if (!isMealOrganizer(meal) || meal.phase === to || !MENU_PHASES.some(p => p.key === to)) return;
+            if (isSimpleMeal(meal) || !isMealOrganizer(meal) || meal.phase === to || !MENU_PHASES.some(p => p.key === to)) return;
             const from = meal.phase;
             const dishes = mealDishes(meal);
             let preselect = [];
@@ -5679,7 +5897,7 @@
             const current = self ? mine : null;
             setHelpMode(current ? current.prep_mode : (course.shared || dish.course === 'fromage' ? 'bought' : 'homemade'));
             document.getElementById('help-note').value = current ? (current.note || '') : '';
-            document.getElementById('help-note').placeholder = course.shared ? 'Ex : 2 bouteilles de champagne brut' : 'Ex : pour 12 personnes, sans fruits à coque';
+            document.getElementById('help-note').placeholder = course.helpPlaceholder || 'Ex : pour 12 personnes, sans fruits à coque';
             document.getElementById('btn-submit-help').textContent = self && mine ? 'Enregistrer' : 'Valider';
             modalHelp.classList.remove('hidden');
         }
